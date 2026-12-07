@@ -288,6 +288,35 @@ function loadStores(){
     saveStores();
 }
 
+/* ---------- 线上种子 seed.js：同步包处理后我更新上线，浏览器自动恢复（手机数据被清也能自愈） ---------- */
+function loadSeedFile(cb){ const s=document.createElement('script'); s.src='seed.js'; const d=()=>cb&&cb(); s.onload=d; s.onerror=d; document.head.appendChild(s); }
+function mergeSeed(){
+    try{
+        const seed=window.M3_SEED;
+        if(!seed || !Array.isArray(seed.stores)) return;
+        const ver=+(seed.ver||0);
+        if(ver <= +(localStorage.getItem('m3_seed_ver')||-1)) return;
+        let add=0, upd=0, del=0;
+        seed.stores.forEach(t=>{
+            if(!t || !t.no) return;
+            const ex=stores.find(x=>x.no===t.no);
+            if(t.del){ if(ex && !ex.del){ ex.del=true; del++; } return; }
+            if(!ex){
+                stores.push({no:t.no, name:t.name||'', addr:t.addr||'', door:t.door||'', doorData:'', del:false});
+                add++;
+            }else{
+                if(ex.del){ ex.del=false; del--; add++; }          // 种子复活（我这边修正）
+                if(!ex.name && t.name){ ex.name=t.name; upd++; }   // 只补空字段，不覆盖你本地已填的
+                if(!ex.addr && t.addr){ ex.addr=t.addr; upd++; }
+                if(!ex.door && !ex.doorData && t.door){ ex.door=t.door; }
+            }
+        });
+        saveStores();
+        localStorage.setItem('m3_seed_ver', String(ver));
+        if(add||upd||del) toast('☁️ 已恢复线上门店数据：新增 '+add+'、补填 '+upd+'、删除 '+del,'ok');
+    }catch(e){}
+}
+
 /* ---------- 门店页 ---------- */
 function renderHeader(){
     const total=stores.filter(s=>!s.del).length, named=stores.filter(s=>s.name.trim()&&!s.del).length;
@@ -714,5 +743,6 @@ window.__md = {
     renderStores(); renderWk(); renderUsed();          // 先出界面，照片异步补
     wkPhotos=(await idbAll()).sort((a,b)=>(a.at+a.id).localeCompare(b.at+b.id));
     renderWk();
+    loadSeedFile(()=>{ mergeSeed(); renderStores(); renderWk(); });   // 线上种子最后合并
 })();
 })();
