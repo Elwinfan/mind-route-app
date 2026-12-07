@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest-a.json">
+<title>力诚门店通·卡片风</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>window.JSZip || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script>window.saveAs || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/file-saver/2.0.5/FileSaver.min.js"><\/script>')</script>
+<style>
+/* ===== 力诚门店通 基础结构（主题只覆盖颜色/圆角/布局细节） ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--fg); padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+#app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
+.top { position: sticky; top: 0; z-index: 30; display: flex; align-items: baseline; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: var(--topbg); }
+.top .ttl { font-size: 17px; font-weight: 800; }
+.top .sub { font-size: 12px; color: var(--sub); font-weight: 600; }
+main { padding: 12px 12px 20px; }
+.view { display: none; }
+.view.on { display: block; }
+
+.bar { display: flex; gap: 8px; margin-bottom: 10px; }
+.bar input { flex: 1; min-width: 0; }
+input, .rules input { border: 1.5px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--fg); padding: 10px 10px; font-size: 14px; }
+input:focus { outline: none; border-color: var(--accent); }
+
+button { font-family: inherit; cursor: pointer; border: none; }
+.primary { background: var(--accent); color: var(--on-accent); border-radius: var(--r); padding: 11px 14px; font-size: 14px; font-weight: 700; }
+.primary:active { transform: scale(.97); }
+.big { display: block; width: 100%; padding: 14px; font-size: 16px; border-radius: calc(var(--r) + 4px); margin-top: 12px; }
+.ghost { background: var(--card); color: var(--fg); border: 1.5px solid var(--line); border-radius: var(--r); padding: 11px 14px; font-size: 14px; font-weight: 600; }
+.go { background: var(--go, #16a34a); color: #fff; font-weight: 800; }
+.mini { background: var(--card); border: 1px solid var(--line); color: var(--fg); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-weight: 700; }
+.num { width: 3.4em; text-align: center; }
+
+/* 门店列表 */
+.st-list { display: var(--stlayout, grid); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.st-card { position: relative; background: var(--card); border-radius: var(--r); overflow: hidden; border: 1.5px solid var(--line); }
+.st-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: var(--line); }
+.st-body { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+.st-body input { width: 100%; font-size: 13px; padding: 8px 8px; }
+.st-no { font-size: 11px; color: var(--sub); font-weight: 700; }
+.st-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,.55); color: #fff; font-size: 13px; line-height: 1; }
+
+/* 加工页 */
+.f-block { margin-bottom: 14px; }
+.f-block > label { display: block; font-size: 13.5px; font-weight: 800; color: var(--sub); margin-bottom: 7px; }
+.cats { display: flex; gap: 7px; flex-wrap: wrap; }
+.cat { background: var(--card); border: 1.5px solid var(--line); color: var(--fg); border-radius: 999px; padding: 9px 13px; font-size: 13px; font-weight: 700; }
+.cat.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#wkNote { width: 100%; }
+.wk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+.wk-it { position: relative; border-radius: 10px; overflow: hidden; border: 2px solid var(--line); }
+.wk-it img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.wk-it .bd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,.72); color: #fff; font-size: 10.5px; padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.wk-it.rnd { border-color: var(--accent); }
+.hint { font-size: 12px; color: var(--sub); margin-top: 7px; }
+.rules { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+.r-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13.5px; }
+.ck { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.chips { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(239,68,68,.12); color: #dc2626; border-radius: 999px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; }
+.chip button { border: none; background: none; color: #dc2626; font-weight: 900; padding: 0; }
+
+/* 排期清单（文字过目） */
+.plan-list { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); margin-top: 10px; overflow: hidden; }
+.pl-row { display: grid; grid-template-columns: 26px 1fr 88px 34px; gap: 6px; align-items: center; padding: 7px 9px; border-bottom: 1px solid var(--line); }
+.pl-row:last-child { border-bottom: none; }
+.pl-idx { font-size: 11px; color: var(--sub); font-weight: 800; text-align: center; }
+.pl-main { min-width: 0; }
+.pl-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-addr { font-size: 10.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-row input { padding: 6px 4px; font-size: 12px; border-radius: 7px; }
+.pl-cnt { font-size: 10.5px; color: var(--accent); font-weight: 800; text-align: center; }
+
+/* 底部导航 */
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; background: var(--topbg); box-shadow: 0 -1px 0 var(--line); padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+.tab { flex: 1; background: none; color: var(--sub); font-size: 14px; font-weight: 700; padding: 9px 0; border-radius: var(--r); }
+.tab.on { color: var(--accent); background: var(--tabon, rgba(37,99,235,.1)); }
+
+/* 弹窗 */
+.modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 9000; display: none; padding: 6vh 14px; }
+.modal.open { display: flex; align-items: flex-start; justify-content: center; }
+.mcard { background: var(--card); border-radius: calc(var(--r) + 6px); padding: 16px 14px; width: 100%; max-width: 400px; }
+.mtitle { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+#pkSearch { width: 100%; margin-bottom: 8px; }
+.pk-list { max-height: 52vh; overflow-y: auto; }
+.pk-it { display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.pk-it img { width: 46px; height: 34px; object-fit: cover; border-radius: 6px; background: var(--line); }
+.pk-it .pn { font-size: 14px; font-weight: 700; }
+.pk-it .pa { font-size: 11px; color: var(--sub); }
+.pk-it:active { background: var(--tabon, rgba(37,99,235,.08)); }
+#pkClose { width: 100%; margin-top: 12px; }
+
+/* toast */
+.toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); background: rgba(15,23,42,.92); color: #fff; padding: 11px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .25s; z-index: 99999; max-width: 88vw; font-size: 13px; text-align: center; white-space: pre-line; }
+.toast.show { opacity: 1; }
+.toast.err { background: rgba(220,38,38,.95); }
+.toast.ok { background: rgba(22,163,74,.95); }
+
+/* ===== 主题：卡片风 ===== */
+/* 主题A：卡片风 —— 大图卡片、蓝、圆角大 */
+:root { --bg:#eff6ff; --fg:#0f172a; --sub:#64748b; --card:#ffffff; --line:#dbeafe; --accent:#2563eb; --on-accent:#fff; --topbg:rgba(239,246,255,.96); --tabon:rgba(37,99,235,.1); --r:16px; }
+.st-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.st-card { box-shadow: 0 6px 18px rgba(37,99,235,.08); }
+.wk-it { border-radius: 14px; }
+
+</style>
+</head>
+<body>
+<div id="app">
+    <header class="top">
+        <div class="ttl">🏪 力诚门店通</div>
+        <div class="sub" id="hdSub">已命名 0/89</div>
+    </header>
+
+    <main>
+        <!-- ===== 门店资料 ===== -->
+        <section id="view-stores" class="view on">
+            <div class="bar">
+                <input id="stSearch" type="search" placeholder="🔍 搜店名 / 地址 / 编号">
+                <button id="stAddBtn" class="primary" type="button">＋ 新增</button>
+                <input type="file" id="stFileInput" accept="image/*" hidden>
+            </div>
+            <div id="stList" class="st-list"></div>
+            <button id="syncBtn" class="ghost big" type="button">📤 同步给撑撑（导出资料包 → 发飞书）</button>
+        </section>
+
+        <!-- ===== 陈列加工 ===== -->
+        <section id="view-work" class="view">
+            <div class="f-block">
+                <label>① 本次任务分类</label>
+                <div class="cats" id="wkCats">
+                    <button class="cat on" data-v="hezhuang" type="button">📦 盒装陈列</button>
+                    <button class="cat" data-v="zhuti" type="button">📅 大日期</button>
+                    <button class="cat" data-v="shineng" type="button">🔥 多点陈列</button>
+                    <button class="cat" data-v="xindaan" type="button">🆕 新老网点</button>
+                </div>
+            </div>
+            <div class="f-block">
+                <label>② 传陈列照（每家 1~5 张；先点照片可指定门店，没指定的随机派）</label>
+                <button id="wkAddBtn" class="primary big" type="button">📷 传陈列照</button>
+                <input type="file" id="wkFileInput" accept="image/*" multiple hidden>
+                <div id="wkGrid" class="wk-grid"></div>
+                <div class="hint" id="wkHint"></div>
+            </div>
+            <div class="f-block">
+                <label>③ 水印备注行（全局）</label>
+                <input id="wkNote" type="text" maxlength="50" placeholder="力诚食品-泉州办-何非凡">
+            </div>
+            <div class="f-block">
+                <label>④ 排期规则（日期时间随机，先过目再加工）</label>
+                <div class="rules">
+                    <div class="r-row">截止 <input type="date" id="rlEnd">（如"25号前做完"选24号）</div>
+                    <div class="r-row">排除 <input type="date" id="rlEx"> <button id="rlExAdd" class="mini" type="button">＋排除</button> <span id="rlExChips" class="chips"></span></div>
+                    <div class="r-row"><label class="ck"><input type="checkbox" id="rlSkipWk" checked> 跳过周末</label> 每天最多 <input type="number" id="rlPerDay" value="12" min="1" max="30" class="num"> 家</div>
+                </div>
+            </div>
+            <button id="wkPlanBtn" class="primary big" type="button">🗓️ 生成排期（文字清单先看）</button>
+            <div id="wkPlanList" class="plan-list"></div>
+            <button id="wkGoBtn" class="go big" type="button" style="display:none">✅ 合理，加工出成品</button>
+        </section>
+    </main>
+
+    <nav class="tabs">
+        <button id="tab-stores" class="tab on" type="button">🏪 门店</button>
+        <button id="tab-work" class="tab" type="button">📷 加工</button>
+    </nav>
+</div>
+
+<!-- 指定门店弹窗 -->
+<div class="modal" id="pickModal">
+    <div class="mcard">
+        <div class="mtitle">这张照片是哪家店？</div>
+        <input id="pkSearch" type="search" placeholder="搜店名 / 编号">
+        <div id="pkList" class="pk-list"></div>
+        <button id="pkClose" class="ghost" type="button">取消</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
