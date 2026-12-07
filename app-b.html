@@ -48,6 +48,7 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .st-body input { width: 100%; font-size: 13px; padding: 8px 8px; }
 .st-no { font-size: 11px; color: var(--sub); font-weight: 700; }
 .st-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,.55); color: #fff; font-size: 13px; line-height: 1; }
+.st-rep { position: absolute; top: 6px; left: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,.55); color: #fff; font-size: 12px; line-height: 1; }
 
 /* 加工页 */
 .f-block { margin-bottom: 14px; }
@@ -134,6 +135,7 @@ button { font-family: inherit; cursor: pointer; border: none; }
                 <input id="stSearch" type="search" placeholder="🔍 搜店名 / 地址 / 编号">
                 <button id="stAddBtn" class="primary" type="button">＋ 新增</button>
                 <input type="file" id="stFileInput" accept="image/*" hidden>
+                <input type="file" id="stRepInput" accept="image/*" hidden>
             </div>
             <div id="stList" class="st-list"></div>
             <button id="syncBtn" class="ghost big" type="button">📤 同步给撑撑（导出资料包 → 发飞书）</button>

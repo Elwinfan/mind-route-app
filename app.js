@@ -334,6 +334,7 @@ function renderStores(){
                 <input class="st-addr" data-f="addr" placeholder="地址（默认 泉州市·店名）" maxlength="60" value="${esc(s.addr)}">
             </div>
             <button class="st-del" type="button" title="删除">✕</button>
+            <button class="st-rep" type="button" title="更换门头照">🔄</button>
         </div>`).join('') : '<div class="hint" style="text-align:center;padding:24px 0">没有匹配的门店</div>';
     renderHeader();
 }
@@ -346,10 +347,31 @@ $('#stList').addEventListener('input', e=>{
     renderHeader();
 });
 $('#stList').addEventListener('click', e=>{
-    const b=e.target.closest('.st-del'); if(!b) return;
-    const card=b.closest('.st-card'); const s=stores.find(x=>x.no===+card.dataset.no);
-    if(!confirm('删除「'+(s.name||('#'+pad2(s.no)))+'」？线上同步后此店移除')) return;
-    s.del=true; saveStores(); renderStores(); toast('已删','ok');
+    const b=e.target.closest('.st-del');
+    if(b){
+        const card=b.closest('.st-card'); const s=stores.find(x=>x.no===+card.dataset.no);
+        if(!confirm('删除「'+(s.name||('#'+pad2(s.no)))+'」？线上同步后此店移除')) return;
+        s.del=true; saveStores(); renderStores(); toast('已删','ok');
+        return;
+    }
+    const r=e.target.closest('.st-rep');
+    if(r){
+        repTargetNo=+r.closest('.st-card').dataset.no;
+        $('#stRepInput').click();
+    }
+});
+let repTargetNo=-1;
+$('#stRepInput').addEventListener('change', async e=>{
+    const f=e.target.files[0]; e.target.value='';
+    if(!f || repTargetNo<0) return;
+    const s=stores.find(x=>x.no===repTargetNo); repTargetNo=-1;
+    if(!s) return;
+    try{
+        const rec=await makeWork(f);
+        s.doorData=await readAsDataURL(rec.blob);   // doorData 优先显示/加工，同步包会带上，我这边覆盖线上
+        saveStores(); renderStores();
+        toast('✅「'+(s.name||('#'+pad2(s.no)))+'」门头照已更换，记得同步给撑撑','ok');
+    }catch(err){ toast('照片读取失败：'+(err.message||err),'err'); }
 });
 $('#stSearch').addEventListener('input', renderStores);
 $('#stAddBtn').addEventListener('click', ()=>$('#stFileInput').click());
