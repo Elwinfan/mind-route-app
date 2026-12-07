@@ -61,6 +61,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .wk-it img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .wk-it .bd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,.72); color: #fff; font-size: 10.5px; padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 .wk-it.rnd { border-color: var(--accent); }
+.wk-it .xdel { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(220,38,38,.85); color: #fff; font-size: 11px; line-height: 1; border: none; }
+.wk-it .dt { position: absolute; top: 4px; left: 4px; background: rgba(15,23,42,.6); color: #fff; font-size: 9.5px; padding: 2px 5px; border-radius: 5px; font-weight: 700; }
 .hint { font-size: 12px; color: var(--sub); margin-top: 7px; }
 .rules { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r); padding: 10px; display: flex; flex-direction: column; gap: 9px; }
 .r-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13.5px; }
@@ -163,9 +165,12 @@ button { font-family: inherit; cursor: pointer; border: none; }
             <div class="f-block">
                 <label>④ 排期规则（日期时间随机，先过目再加工）</label>
                 <div class="rules">
-                    <div class="r-row">截止 <input type="date" id="rlEnd">（如"25号前做完"选24号）</div>
+                    <div class="r-row">📌 指定过门店的照片：日期 = 上传那天（真实）</div>
+                    <div class="r-row">🎲 没指定的：日期从 <input type="date" id="rlStart"> 到今天随机</div>
+                    <div class="r-row">截止 <input type="date" id="rlEnd">（如"25号前做完"选24号，只管指定的撞排除日时挪动范围）</div>
                     <div class="r-row">排除 <input type="date" id="rlEx"> <button id="rlExAdd" class="mini" type="button">＋排除</button> <span id="rlExChips" class="chips"></span></div>
                     <div class="r-row"><label class="ck"><input type="checkbox" id="rlSkipWk" checked> 跳过周末</label> 每天最多 <input type="number" id="rlPerDay" value="12" min="1" max="30" class="num"> 家</div>
+                    <div class="r-row"><button id="rlUsedReset" class="mini" type="button">↺ 重置当月已用门店</button> <span id="rlUsedCnt" class="hint"></span></div>
                 </div>
             </div>
             <button id="wkPlanBtn" class="primary big" type="button">🗓️ 生成排期（文字清单先看）</button>
@@ -186,7 +191,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
         <div class="mtitle">这张照片是哪家店？</div>
         <input id="pkSearch" type="search" placeholder="搜店名 / 编号">
         <div id="pkList" class="pk-list"></div>
-        <button id="pkClose" class="ghost" type="button">取消</button>
+        <button id="pkUnassign" class="ghost" type="button" style="width:100%;margin-top:10px">🎲 取消指定（变回随机）</button>
+        <button id="pkClose" class="ghost" type="button" style="width:100%;margin-top:8px">关闭</button>
     </div>
 </div>
 

@@ -230,30 +230,54 @@ function drawLogoText(ctx, canvas, effectiveScale) {
     function nowHM(){ const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
     function addMinutes(hm, m){ const [h,mm]=hm.split(':').map(Number); const t=h*60+mm+m; return `${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`; }
 
-/* ===== m3 门店通：业务逻辑（引擎见上方抽出的 renderWatermark 等） ===== */
+/* ===== m3 门店通：业务逻辑 v2（照片持久暂存 + 分类隔离 + 日期锚定 + 已用排除） ===== */
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
-const M3_S = 'm3_stores', M3_NOTE = 'm3_note';
+const M3_S = 'm3_stores', M3_NOTE = 'm3_note', M3_USED = 'm3_used';
 const TAB_NAME = { zhuti:'大日期', hezhuang:'盒装陈列', shineng:'多点陈列', xindaan:'新老网点' };
 const DOOR_COUNT = 89;
 const MAX_PER_STORE = 5;
 
 let stores = [];      // {no, name, addr, door:'doors/NN.jpg'|'', doorData:dataURL|'', del:false}
 let wkCat = 'hezhuang';
-let wkPhotos = [];    // {id, blob, thumb, store:null|no}
-let wkPlan = null;    // {rows:[{no,name,addr,date,time,photos:[]}]}
-let excl = [];        // 排除日期
-let pickTarget = -1;  // 正在指定门店的照片下标
+let wkPhotos = [];    // {id, blob, thumb, store:null|no, cat, at:'yyyy-mm-dd'} —— IndexedDB 持久暂存
+let wkPlan = null;
+let excl = [];
+let pickTarget = -1;
 const doorCache = new Map();
 
 function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function toast(msg,t){ const el=$('#toast'); el.textContent=msg; el.className='toast show'+(t?' '+t:''); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), t==='err'?5000:2400); }
+function toast(msg,t){ const el=$('#toast'); el.textContent=msg; el.className='toast show'+(t?' '+t:''); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), t==='err'?5200:2600); }
 function clean(s){ return (s||'').replace(/[\\/:*?"<>|\s]+/g,'').trim(); }
 function pad2(n){ return String(n).padStart(2,'0'); }
 function todayIso(){ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
 function doorSrc(s){ return s.doorData || s.door || ''; }
 function namedStores(){ return stores.filter(s=>s.name.trim() && !s.del); }
+function addDaysIso(iso, n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function isWeekend(iso){ const w=new Date(iso+'T00:00:00').getDay(); return w===0||w===6; }
+
+/* ---------- IndexedDB：照片暂存 ---------- */
+let _db=null;
+function db(){ return new Promise((res,rej)=>{ if(_db) return res(_db); const r=indexedDB.open('mdapp3',1); r.onupgradeneeded=()=>{ const d=r.result; if(!d.objectStoreNames.contains('photos')) d.createObjectStore('photos',{keyPath:'id'}); }; r.onsuccess=()=>{_db=r.result;res(_db);}; r.onerror=()=>rej(r.error); }); }
+async function idbPut(rec){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction('photos','readwrite'); t.objectStore('photos').put(rec); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+async function idbDel(id){ const d=await db(); return new Promise((res)=>{ const t=d.transaction('photos','readwrite'); t.objectStore('photos').delete(id); t.oncomplete=res; t.onerror=res; }); }
+async function idbAll(){
+    try{
+        const d=await db();
+        return await Promise.race([
+            new Promise((res,rej)=>{ const t=d.transaction('photos','readonly'); const q=t.objectStore('photos').getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }),
+            new Promise(res=>setTimeout(()=>res([]), 4000))   // 卡死兜底：最多等4秒
+        ]);
+    }catch(e){ return []; }
+}
+
+/* ---------- 当月已用门店 ---------- */
+function ymNow(){ const d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
+function usedInfo(){ try{ const u=JSON.parse(localStorage.getItem(M3_USED)); if(u && u.ym===ymNow() && Array.isArray(u.nos)) return u; }catch(e){} return {ym:ymNow(), nos:[]}; }
+function saveUsed(u){ try{ localStorage.setItem(M3_USED, JSON.stringify(u)); }catch(e){} renderUsed(); }
+function renderUsed(){ const u=usedInfo(); const el=$('#rlUsedCnt'); if(el) el.textContent=u.nos.length?('当月已用 '+u.nos.length+' 家（随机派店自动避开）'):''; }
+$('#rlUsedReset').addEventListener('click', ()=>{ if(!confirm('重置当月已用门店？之后随机派店可能重复用到这个月的店')) return; saveUsed({ym:ymNow(), nos:[]}); toast('已重置','ok'); });
 
 /* ---------- 存储 ---------- */
 function saveStores(){ try{ localStorage.setItem(M3_S, JSON.stringify(stores)); }catch(e){ toast('本机存储失败（可能满了），先导出同步包','err'); } }
@@ -267,7 +291,7 @@ function loadStores(){
 /* ---------- 门店页 ---------- */
 function renderHeader(){
     const total=stores.filter(s=>!s.del).length, named=stores.filter(s=>s.name.trim()&&!s.del).length;
-    $('#hdSub').textContent='已命名 '+named+'/'+total+' 家'+(stores.some(s=>s.del)?'（有删除待同步）':'');
+    $('#hdSub').textContent='已命名 '+named+'/'+total+' 家 · 暂存 '+wkPhotos.length+' 张';
 }
 function renderStores(){
     const q=($('#stSearch').value||'').trim().toLowerCase();
@@ -296,7 +320,7 @@ $('#stList').addEventListener('click', e=>{
     const b=e.target.closest('.st-del'); if(!b) return;
     const card=b.closest('.st-card'); const s=stores.find(x=>x.no===+card.dataset.no);
     if(!confirm('删除「'+(s.name||('#'+pad2(s.no)))+'」？线上同步后此店移除')) return;
-    s.del=true; saveStores(); renderStores(); toast('已删（同步后正式移除，现在反悔去改回来不可能了，想清楚）','ok');
+    s.del=true; saveStores(); renderStores(); toast('已删','ok');
 });
 $('#stSearch').addEventListener('input', renderStores);
 $('#stAddBtn').addEventListener('click', ()=>$('#stFileInput').click());
@@ -320,11 +344,12 @@ $('#syncBtn').addEventListener('click', ()=>{
     toast('✅ 资料包已下载 → 转发到飞书给撑撑，我更新上线','ok');
 });
 
-/* ---------- 照片工作流 ---------- */
+/* ---------- 照片工作流（IndexedDB 持久暂存） ---------- */
 $('#wkCats').addEventListener('click', e=>{
     const b=e.target.closest('.cat'); if(!b) return;
     $('#wkCats').querySelectorAll('.cat').forEach(x=>x.classList.remove('on'));
     b.classList.add('on'); wkCat=b.dataset.v;
+    renderWk();
 });
 $('#wkAddBtn').addEventListener('click', ()=>$('#wkFileInput').click());
 $('#wkFileInput').addEventListener('change', async e=>{
@@ -333,37 +358,63 @@ $('#wkFileInput').addEventListener('change', async e=>{
     if(!fs.length){ toast('没选中图片','err'); return; }
     for(let i=0;i<fs.length;i++){
         toast('读取 '+(i+1)+'/'+fs.length+' …');
-        try{ const rec=await makeWork(fs[i]); wkPhotos.push({id:'p'+Date.now()+'_'+Math.random().toString(36).slice(2,6), blob:rec.blob, thumb:rec.thumb, store:null}); }catch(err){}
+        try{
+            const rec=await makeWork(fs[i]);
+            const p={id:'p'+Date.now()+'_'+Math.random().toString(36).slice(2,6), blob:rec.blob, thumb:rec.thumb, store:null, cat:wkCat, at:todayIso()};
+            await idbPut(p); wkPhotos.push(p);
+        }catch(err){}
     }
-    renderWk(); toast('✅ 共 '+wkPhotos.length+' 张，点照片可指定门店','ok');
+    renderWk(); toast('✅ 已暂存（关页面不丢）：当前分类共 '+curPhotos().length+' 张','ok');
 });
+function curPhotos(){ return wkPhotos.filter(p=>p.cat===wkCat); }
 function renderWk(){
-    $('#wkGrid').innerHTML = wkPhotos.map((p,i)=>{
+    const cur=curPhotos();
+    $('#wkGrid').innerHTML = cur.map((p)=>{
+        const i=wkPhotos.indexOf(p);
         const s=p.store!=null?stores.find(x=>x.no===p.store):null;
         const bd = s ? '#'+pad2(s.no)+' '+(s.name||'') : '🎲 随机';
-        return `<div class="wk-it${p.store==null?' rnd':''}" data-i="${i}"><img src="${p.thumb}" alt=""><div class="bd">${esc(bd)}</div></div>`;
+        return `<div class="wk-it${p.store==null?' rnd':''}" data-i="${i}"><img src="${p.thumb}" alt=""><div class="dt">${p.at.slice(5)}</div><button class="xdel" type="button" title="删除这张">✕</button><div class="bd">${esc(bd)}</div></div>`;
     }).join('');
-    const nAssigned=wkPhotos.filter(p=>p.store!=null).length;
-    $('#wkHint').textContent = wkPhotos.length ? ('共 '+wkPhotos.length+' 张：'+nAssigned+' 张已指定，'+(wkPhotos.length-nAssigned)+' 张随机派；已命名门店 '+namedStores().length+' 家') : '';
+    const nAssigned=cur.filter(p=>p.store!=null).length;
+    const other=wkPhotos.length-cur.length;
+    $('#wkHint').textContent = cur.length
+        ? ('本分类暂存 '+cur.length+' 张：'+nAssigned+' 张已指定（日期=上传日），'+(cur.length-nAssigned)+' 张随机（日期从起始日到今天）'+(other?'；其他分类还有 '+other+' 张':''))
+        : (other?'本分类暂存 0 张（其他分类有 '+other+' 张）':'');
+    renderHeader();
 }
-$('#wkGrid').addEventListener('click', e=>{
+$('#wkGrid').addEventListener('click', async e=>{
+    const x=e.target.closest('.xdel');
+    if(x){
+        const it=x.closest('.wk-it'); const i=+it.dataset.i; const p=wkPhotos[i];
+        if(!confirm('删除这张暂存照片？')) return;
+        await idbDel(p.id); wkPhotos.splice(i,1); renderWk(); toast('已删','ok'); return;
+    }
     const it=e.target.closest('.wk-it'); if(!it) return;
     pickTarget=+it.dataset.i; renderPick(''); $('#pickModal').classList.add('open');
 });
 $('#pkSearch').addEventListener('input', e=>renderPick(e.target.value));
 function renderPick(q){
     q=(q||'').trim().toLowerCase();
+    const used=usedInfo();
     const list=namedStores().filter(s=>!q || s.name.toLowerCase().includes(q) || ('#'+pad2(s.no)).includes(q) || String(s.no)===q);
     $('#pkList').innerHTML = list.length ? list.map(s=>`
         <div class="pk-it" data-no="${s.no}">
             <img src="${doorSrc(s)}" alt="" loading="lazy">
-            <div><div class="pn">#${pad2(s.no)} ${esc(s.name)}</div><div class="pa">${esc(s.addr||'地址未填（默认 泉州市·店名）')}</div></div>
+            <div><div class="pn">#${pad2(s.no)} ${esc(s.name)}${used.nos.includes(s.no)?' <span style="color:#d97706;font-size:11px">（当月已用过）</span>':''}</div><div class="pa">${esc(s.addr||'地址未填（默认 泉州市·店名）')}</div></div>
         </div>`).join('') : '<div class="hint" style="padding:12px 4px">没搜到已命名的门店——先去「门店」页填店名</div>';
 }
-$('#pkList').addEventListener('click', e=>{
+$('#pkList').addEventListener('click', async e=>{
     const it=e.target.closest('.pk-it'); if(!it||pickTarget<0) return;
-    wkPhotos[pickTarget].store=+it.dataset.no;
+    const p=wkPhotos[pickTarget];
+    p.store=+it.dataset.no; p.cat=wkCat;
+    await idbPut(p);
     $('#pickModal').classList.remove('open'); pickTarget=-1; renderWk();
+});
+$('#pkUnassign').addEventListener('click', async ()=>{
+    if(pickTarget<0){ $('#pickModal').classList.remove('open'); return; }
+    const p=wkPhotos[pickTarget]; p.store=null;
+    await idbPut(p);
+    $('#pickModal').classList.remove('open'); pickTarget=-1; renderWk(); toast('已取消指定，变回随机','ok');
 });
 $('#pkClose').addEventListener('click', ()=>{ $('#pickModal').classList.remove('open'); pickTarget=-1; });
 
@@ -379,7 +430,7 @@ function renderExcl(){
 }
 $('#rlExChips').addEventListener('click', e=>{ const b=e.target.closest('button[data-x]'); if(!b) return; excl=excl.filter(d=>d!==b.dataset.x); renderExcl(); });
 
-/* ---------- 生成器（日期时间真实感） ---------- */
+/* ---------- 时间工具（一天多店：上午/下午分波，波内递增≥8分钟，绝不超窗） ---------- */
 function rInt(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 function shuffle(a){ const x=[...a]; for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
 function hm2m(hm){ const p=String(hm).split(':'); return (+p[0])*60+(+(p[1]||0)); }
@@ -405,67 +456,108 @@ function dayTimes(n, amS,amE,pmS,pmE){
     };
     return [...wave(amS,amE,45,nAm), ...wave(pmS,pmE,25,n-nAm)];
 }
-function genSchedule(count, end, exclArr, skipWk, perDay){
-    const start=todayIso();
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(end)) return {err:'先选截止日期'};
-    if(end<start) return {err:'截止日期不能早于今天'};
-    const ex=new Set(exclArr||[]);
-    const amS=hm2m('08:30'),amE=hm2m('11:40'),pmS=hm2m('14:00'),pmE=hm2m('17:40');
-    const days=[];
-    for(let d=new Date(start+'T00:00:00'), e=new Date(end+'T00:00:00'); d<=e; d.setDate(d.getDate()+1)){
-        const iso=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-        if(ex.has(iso)) continue;
-        if(skipWk && (d.getDay()===0||d.getDay()===6)) continue;
-        days.push(iso);
+const AM=[hm2m('08:30'),hm2m('11:40')], PM=[hm2m('14:00'),hm2m('17:40')];
+function timesForDay(n){ const ts=dayTimes(n,AM[0],AM[1],PM[0],PM[1]); return ts?ts.map(m2hm):null; }
+
+// 指定门店的日期（=上传日）若撞排除日/周末 → 就近挪 ±1、±2 天
+function settleDate(d){
+    const start=$('#rlStart').value||'2026-01-01', end=minThree(todayIso(), $('#rlEnd').value||todayIso());
+    const cands=[d, addDaysIso(d,-1), addDaysIso(d,1), addDaysIso(d,-2), addDaysIso(d,2)];
+    for(const t of cands){
+        if(t<start || t>end) continue;
+        if(excl.includes(t)) continue;
+        if($('#rlSkipWk').checked && isWeekend(t)) continue;
+        return t;
     }
-    if(!days.length) return {err:'范围内没有可用日期（都被排除了？）'};
-    const capDay=(1+Math.floor((amE-amS-45)/8))+(1+Math.floor((pmE-pmS-25)/8));
-    const per=Math.min(Math.max(1,perDay|0), capDay);
-    if(days.length*per<count) return {err:'日期不够分：'+days.length+'天×每天'+per+'家 < '+count+'家，放宽截止/减少排除'};
-    const nDays=Math.min(days.length, Math.max(Math.ceil(count/per), Math.ceil(count/10)));
-    const useDays=shuffle(days).slice(0,nDays).sort();
-    const counts=new Array(nDays).fill(Math.floor(count/nDays));
-    let left=count-Math.floor(count/nDays)*nDays;
-    while(left>0){ const i=rInt(0,nDays-1); if(counts[i]<per){ counts[i]++; left--; } }
-    const out=[]; let k=0;
-    for(let di=0; di<nDays; di++){
-        const ts=dayTimes(counts[di],amS,amE,pmS,pmE)||[];
-        for(const t of ts) out.push({date:useDays[di], time:m2hm(t), ki:k++});
+    return d;
+}
+function minThree(a,b){ return a<b?a:b; }
+// 随机日期池：[rlStart, 今天] 去掉排除日（+周末），每天名额 ≤ perDay
+function randDatePool(count){
+    let start=$('#rlStart').value, end=todayIso();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start) || start>end) start=end;
+    const perDay=Math.max(1, Math.min(30, +$('#rlPerDay').value||12));
+    const skipWk=$('#rlSkipWk').checked;
+    let days=[];
+    for(let d=start; d<=end; d=addDaysIso(d,1)){
+        if(excl.includes(d)) continue;
+        if(skipWk && isWeekend(d)) continue;
+        days.push(d);
     }
-    return {slots:out.slice(0,count)};
+    if(!days.length){ // 全被排掉就放宽周末
+        for(let d=start; d<=end; d=addDaysIso(d,1)){ if(!excl.includes(d)) days.push(d); }
+    }
+    if(!days.length) return null;
+    const out=[];
+    const cnt={};
+    for(let i=0;i<count;i++){
+        let pick=null;
+        for(let t=0;t<40;t++){ const c=days[rInt(0,days.length-1)]; if((cnt[c]||0)<perDay){ pick=c; break; } }
+        if(!pick){ const c=days.find(x=>(cnt[x]||0)<perDay) || days[0]; pick=c; }
+        cnt[pick]=(cnt[pick]||0)+1;
+        out.push(pick);
+    }
+    return out;
 }
 
 /* ---------- 分组 + 排期 ---------- */
 $('#wkPlanBtn').addEventListener('click', ()=>{
-    if(!wkPhotos.length){ toast('先传陈列照','err'); return; }
-    // 1) 分组：指定的直接归，没指定的随机派给已命名门店（每家≤5张）
+    const cur=curPhotos();
+    if(!cur.length){ toast('本分类还没有暂存照片','err'); return; }
+    // 1) 指定的分组
     const groups=new Map();
-    const un=[];
-    wkPhotos.forEach(p=>{
-        if(p.store!=null){ if(!groups.has(p.store)) groups.set(p.store,[]); groups.get(p.store).push(p); }
-        else un.push(p);
+    cur.forEach(p=>{
+        if(p.store!=null){
+            if(!groups.has(p.store)) groups.set(p.store,[]);
+            groups.get(p.store).push(p);
+        }
     });
+    for(const [no,ps] of groups){
+        if(ps.length>MAX_PER_STORE){ toast('「'+(stores.find(s=>s.no===no)||{}).name+'」被指定了 '+ps.length+' 张（上限'+MAX_PER_STORE+'），删掉多出来的','err'); return; }
+    }
+    // 2) 没指定的 → 随机派给 已命名 + 本批未占用 + 当月未用过 的门店
+    const un=cur.filter(p=>p.store==null);
+    const used=usedInfo();
     if(un.length){
-        const pool=shuffle(namedStores());
-        if(!pool.length){ toast('没有已命名的门店——先去「门店」页填店名','err'); return; }
+        let pool=shuffle(namedStores().filter(s=>!groups.has(s.no) && !used.nos.includes(s.no)));
+        if(pool.length && un.length>pool.reduce((m,s)=>m+MAX_PER_STORE,0)){
+            toast('门店不够派：可用 '+pool.length+' 家×5张 < '+un.length+' 张。去门店页多命名几家，或点「重置当月已用」','err'); return;
+        }
+        if(!pool.length){
+            pool=shuffle(namedStores().filter(s=>!groups.has(s.no)));
+            if(!pool.length){ toast('没有可派的门店——先去「门店」页填店名','err'); return; }
+            toast('⚠️ 当月未用的门店不够，随机派店复用了已用门店','err');
+        }
         for(const p of un){
             const t=pool.find(s=>((groups.get(s.no)||[]).length)<MAX_PER_STORE);
-            if(!t){ toast('照片太多：已命名门店每家最多'+MAX_PER_STORE+'张。多命名几家或删照片','err'); return; }
+            if(!t){ toast('照片太多派不下，删几张或加门店','err'); return; }
             if(!groups.has(t.no)) groups.set(t.no,[]);
             groups.get(t.no).push(p);
         }
     }
+    // 3) 行：指定的日期=最早上传日（撞排除/周末就近挪）；随机的日期=起始日~今天随机
     const rows=[...groups.entries()].map(([no,ps])=>{
         const s=stores.find(x=>x.no===no)||{};
-        return {no, name:s.name||'', addr:s.addr||('泉州市·'+(s.name||'')), photos:ps};
+        return {no, name:s.name||'', addr:s.addr||('泉州市·'+(s.name||'')), photos:ps, rnd:ps[0].store==null};
     }).sort((a,b)=>a.no-b.no);
-    // 2) 日期时间
-    const g=genSchedule(rows.length, $('#rlEnd').value, excl, $('#rlSkipWk').checked, +$('#rlPerDay').value||12);
-    if(g.err){ toast('❌ '+g.err,'err'); return; }
-    rows.forEach((r,i)=>{ r.date=g.slots[i].date; r.time=g.slots[i].time; });
+    const rndRows=rows.filter(r=>r.rnd);
+    const rndDates=randDatePool(rndRows.length);
+    if(rndRows.length && !rndDates){ toast('❌ 随机日期池是空的：起始日到今天全被排除了','err'); return; }
+    rndRows.forEach((r,i)=>{ r.date=rndDates[i]; });
+    rows.filter(r=>!r.rnd).forEach(r=>{ r.date=settleDate(r.photos.reduce((m,p)=>p.at<m?p.at:m, '9999-12-31')); });
+    // 4) 同一天的多店 → 双时段递增时间
+    const byDate={};
+    rows.forEach(r=>{ (byDate[r.date]=byDate[r.date]||[]).push(r); });
+    for(const d of Object.keys(byDate)){
+        const list=byDate[d].sort((a,b)=>a.no-b.no);
+        const ts=timesForDay(list.length);
+        if(!ts){ toast('❌ '+d+' 这天排了 '+list.length+' 家，时段塞不下——减少每天上限或分批','err'); return; }
+        list.forEach((r,i)=>{ r.time=ts[i]; });
+    }
+    rows.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     wkPlan={rows};
     renderPlan(); renderWk();
-    toast('✅ 排期已生成：'+rows.length+'家 '+wkPhotos.length+'张。日期时间不合理就直接点单元格改','ok');
+    toast('✅ 排期已生成：'+rows.length+'家 '+cur.length+'张（指定行日期=上传日，随机行=起始日~今天）。不合理直接点改','ok');
     $('#wkGoBtn').scrollIntoView({behavior:'smooth', block:'center'});
 });
 function renderPlan(){
@@ -474,7 +566,7 @@ function renderPlan(){
         <div class="pl-row" data-i="${i}">
             <div class="pl-idx">${i+1}</div>
             <div class="pl-main">
-                <div class="pl-name">#${pad2(r.no)} ${esc(r.name)}</div>
+                <div class="pl-name">#${pad2(r.no)} ${esc(r.name)}${r.rnd?' <span style="color:#94a3b8;font-size:10px">随机</span>':''}</div>
                 <div class="pl-addr">${esc(r.addr)}</div>
             </div>
             <input type="date" data-f="date" value="${r.date}">
@@ -549,7 +641,8 @@ $('#wkGoBtn').addEventListener('click', async ()=>{
     btn.disabled=true;
     const zip=new JSZip();
     const folder=zip.folder(TAB_NAME[wkCat]);
-    let done=0, fail=[];
+    let done=0, donePhotos=0, fail=[];
+    const used=usedInfo();
     try{
         for(let i=0;i<wkPlan.rows.length;i++){
             const r=wkPlan.rows[i];
@@ -557,25 +650,33 @@ $('#wkGoBtn').addEventListener('click', async ()=>{
             btn.textContent='⏳ 加工 '+(i+1)+'/'+wkPlan.rows.length+'：'+r.name;
             let doorBlob=null;
             try{ doorBlob=await doorBlobOf(s); }catch(e){}
-            if(!doorBlob){ fail.push(r.name+'（没门头照）'); continue; }
+            if(!doorBlob){ fail.push(r.name+'（没门头照）'); continue; }   // 失败的照片留在暂存，可重试
             const pre=pad2(i+1)+clean(r.name);
             const dBlob=await wmBlob(doorBlob, r.time, r.date, r.addr, note);
             if(dBlob) folder.file(pre+'门头.jpg', dBlob);
             let t=r.time;
+            let okPhotos=0;
             for(let k=0;k<r.photos.length;k++){
                 t=addMinutes(t, 1+Math.floor(Math.random()*10));
-                const pBlob=await wmBlob(r.photos[k].blob, t, r.date, r.addr, note);
-                if(pBlob) folder.file(pre+'陈列'+(k+1)+'.jpg', pBlob);
+                try{
+                    const pBlob=await wmBlob(r.photos[k].blob, t, r.date, r.addr, note);
+                    if(pBlob){ folder.file(pre+'陈列'+(k+1)+'.jpg', pBlob); okPhotos++; }
+                }catch(e){}
             }
-            done++;
+            if(!dBlob && !okPhotos){ fail.push(r.name+'（照片全部处理失败）'); continue; }
+            done++; donePhotos+=okPhotos;
+            for(const p of r.photos){ await idbDel(p.id); }                 // 只清成功的
+            wkPhotos=wkPhotos.filter(p=>!r.photos.includes(p));
+            if(!used.nos.includes(r.no)) used.nos.push(r.no);
         }
         if(!done){ toast('❌ 一家都没加工成功'+(fail.length?'：'+fail.join('、'):''),'err'); return; }
+        saveUsed(used);
         btn.textContent='⏳ 打包中…';
         const out=await zip.generateAsync({type:'blob'});
         const d=new Date();
         saveAs(out, TAB_NAME[wkCat]+'_'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'.zip');
-        toast('✅ 完成：'+done+'家'+wkPhotos.length+'张已打包下载'+(fail.length?'；跳过：'+fail.join('、'):''), 'ok');
-        wkPhotos=[]; wkPlan=null; renderWk(); renderPlan();
+        toast('✅ 完成：'+done+'家 '+donePhotos+'张已打包'+(fail.length?'；没做成的留在暂存：'+fail.join('、'):'（再传再加工即可）'), 'ok');
+        wkPlan=null; renderPlan(); renderWk();
     }catch(err){
         toast('加工失败：'+(err.message||err),'err');
     }finally{
@@ -596,8 +697,22 @@ function sw(i){
 $('#wkNote').value=localStorage.getItem(M3_NOTE)||'力诚食品-泉州办-何非凡';
 $('#wkNote').addEventListener('input', e=>{ try{ localStorage.setItem(M3_NOTE, e.target.value); }catch(_){} });
 (function(){
-    const d=new Date(); d.setDate(d.getDate()+7);
-    $('#rlEnd').value=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+    const d=new Date();
+    $('#rlStart').value=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-01';      // 随机起始默认本月1号
+    const e2=new Date(Date.now()+7*864e5);
+    $('#rlEnd').value=e2.getFullYear()+'-'+pad2(e2.getMonth()+1)+'-'+pad2(e2.getDate());
 })();
-loadStores(); renderStores(); renderWk();
+// 测试钩子（不暴露敏感内容）
+window.__md = {
+    photos: ()=>wkPhotos,
+    setAt: (id, iso)=>{ const p=wkPhotos.find(x=>x.id===id); if(p){ p.at=iso; return idbPut(p); } },
+    setDoor: (no, door)=>{ const s=stores.find(x=>x.no===no); if(s){ s.door=door; saveStores(); } },
+    used: ()=>usedInfo()
+};
+(async function init(){
+    loadStores();
+    renderStores(); renderWk(); renderUsed();          // 先出界面，照片异步补
+    wkPhotos=(await idbAll()).sort((a,b)=>(a.at+a.id).localeCompare(b.at+b.id));
+    renderWk();
+})();
 })();
