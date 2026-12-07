@@ -221,8 +221,8 @@ function drawLogoText(ctx, canvas, effectiveScale) {
 }
 
 // ==================== 压缩导出（原样复刻业务版）====================
-    const EXPORT_MAX_LONG = 1920;
-    const EXPORT_QUALITY = 0.82;
+    const EXPORT_MAX_LONG = 1280;
+    const EXPORT_QUALITY = 0.72;
 
     /* 通用工具：lcsp 原区的重复定义（mdData/GOALS/SECOND_LABEL/switchMainTab等）已删，统一用外层 licheng 主块；$ 为本 IIFE 局部 */
     const $ = s => document.querySelector(s);
@@ -583,7 +583,7 @@ $('#wkPlanList').addEventListener('input', e=>{
 /* ---------- 加工 ---------- */
 async function makeWork(file){
     let bmp=null;
-    try{ bmp=await createImageBitmap(file,{resizeWidth:1920,resizeQuality:'medium'}); }catch(e){}
+    try{ bmp=await createImageBitmap(file,{resizeWidth:1280,resizeQuality:'medium'}); }catch(e){}
     if(!bmp) bmp=await createImageBitmap(file);
     let w=bmp.width, h=bmp.height;
     const L=Math.max(w,h);
