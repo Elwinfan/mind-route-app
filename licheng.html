@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#16A34A">
@@ -13,12 +13,10 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%%22%20y1%3D%220%%22%20x2%3D%22100%%22%20y2%3D%22100%%22%3E%3Cstop%20offset%3D%220%%22%20stop-color%3D%22%2316A34A%22/%3E%3Cstop%20offset%3D%22100%%22%20stop-color%3D%22%2315803D%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22url(%23g)%22/%3E%3Crect%20x%3D%22118%22%20y%3D%22295%22%20width%3D%2256%22%20height%3D%22105%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Crect%20x%3D%22198%22%20y%3D%22245%22%20width%3D%2256%22%20height%3D%22155%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22278%22%20y%3D%22185%22%20width%3D%2256%22%20height%3D%22215%22%20rx%3D%2212%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M120%20285%20L208%20235%20L286%20175%20L390%20148%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M358%20122%20L395%20148%20L368%20183%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%%22%20y1%3D%220%%22%20x2%3D%22100%%22%20y2%3D%22100%%22%3E%3Cstop%20offset%3D%220%%22%20stop-color%3D%22%2316A34A%22/%3E%3Cstop%20offset%3D%22100%%22%20stop-color%3D%22%2315803D%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22url(%23g)%22/%3E%3Crect%20x%3D%22118%22%20y%3D%22295%22%20width%3D%2256%22%20height%3D%22105%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Crect%20x%3D%22198%22%20y%3D%22245%22%20width%3D%2256%22%20height%3D%22155%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22278%22%20y%3D%22185%22%20width%3D%2256%22%20height%3D%22215%22%20rx%3D%2212%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M120%20285%20L208%20235%20L286%20175%20L390%20148%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M358%20122%20L395%20148%20L368%20183%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E">
 
-    <!-- JSZip：门店打包下载用 -->
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script>window.JSZip || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>')</script>
+    <!-- JSZip / FileSaver：门店打包下载用。defer 不阻塞首屏；导出时没加载到会按需补载（见 ensureLib） -->
+    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <!-- FileSaver：门店打包下载用 -->
-    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
-    <script>window.saveAs || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/file-saver/2.0.5/FileSaver.min.js"><\/script>')</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 
     <!-- 内联PWA manifest -->
     <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E5%8A%9B%E8%AF%9A%E5%A2%9E%E9%87%8F%E7%85%A7%E7%89%87%E6%95%B4%E7%90%86%22%2C%22short_name%22%3A%22%E5%8A%9B%E8%AF%9A%E5%A2%9E%E9%87%8F%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F9FAFB%22%2C%22theme_color%22%3A%22%2316A34A%22%2C%22orientation%22%3A%22portrait%22%7D">
@@ -329,18 +327,129 @@
         .ord-actions { position: fixed; bottom: 0; left: 0; right: 0; z-index: 111; background: #fff; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -2px 12px rgba(0,0,0,.1); display: flex; gap: 10px; }
         .ord-actions #ordStart { flex: 1; padding: 14px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
         .ord-actions #ordCancel { padding: 14px 14px; border: none; border-radius: 12px; background: #f1f5f9; color: #475569; font-size: 14px; cursor: pointer; }
+
+        /* ==================== v2.1 UI/UX 优化（覆盖层：只追加覆盖，不改上面的原规则；要回退整段删掉即可） ==================== */
+        :root { --nav-h: 58px; --c-text3: #64748b; --c-ok: #15803d; --c-warn: #c2410c; --c-danger: #b91c1c; }
+
+        /* 1) 允许双指缩放（输入框已统一 ≥16px，iOS 聚焦不会自动放大）；去掉双击缩放延迟 */
+        html { touch-action: manipulation; }
+
+        /* 2) 可读性：灰字统一 ≥4.5:1，最小字号 11px */
+        .topbar .f label, .wm-note label { font-size: 12px; }
+        .md-segment .seg-btn { color: #475569; }
+        .md-segment .seg-btn small { font-size: 12px; opacity: 1; }
+        .md-segment .seg-btn.active.gt { background: var(--c-ok); box-shadow: 0 3px 10px rgba(21,128,61,.25); }
+        .md-segment .seg-btn.active.sn { background: var(--c-warn); box-shadow: 0 3px 10px rgba(194,65,12,.25); }
+        .block-gt .num { background: var(--c-ok); }
+        .block-sn .num { background: var(--c-warn); }
+        .main-tabs .mtab { color: var(--c-text3); }
+        .ph, .seq-slots .slot .slot-tag, .lib-batch-meta, .lib-empty { color: var(--c-text3); }
+        .panel .ptitle, .phead-s, .lib-mini, .ord-sub { color: #475569; }
+        .lib-batch-meta, .ord-role, .exp-menu small { font-size: 12px; }
+        .exp-menu small { opacity: 1; }
+        .topbar .reset, .del, .lib-batch-del { color: var(--c-danger); }
+        .exp-menu .ec, .lib-modal-actions .clr { color: #475569; }
+        .topbar .export, .batch-all, .exp-menu .e3 { background: linear-gradient(135deg, #2563eb, var(--c-ok)); }
+        .exp-menu .e1 { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+        .exp-menu .e2 { background: linear-gradient(135deg, #166534, var(--c-ok)); }
+        .exp-menu .e4 { background: linear-gradient(135deg, #9a3412, var(--c-warn)); }
+        .exp-menu .e5 { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+        .guide-btn { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .toast.ok { background: rgba(21,128,61,.96); }
+        .pv-used-tag .tag, .lib-cell .used-bdg, .mat-cell .mused, .lib-bar .b2 { background: var(--c-ok); }
+        .slot .tag { font-size: 11px; background: rgba(0,0,0,.62); }
+        .lib-cell .used-bdg { font-size: 11px; }
+        .mat-cell .mused { font-size: 11px; padding: 1px 3px; }
+
+        /* 3) 点击区 ≥44px：✕ / 勾选圈视觉不变，用 padding 把热区撑大 */
+        .sn-cell .x, .mat-cell .mx { display: flex; align-items: center; justify-content: center; }   /* 原版全局 .x{display:none} 把照片墙的 ✕ 一起藏了，这里恢复 */
+        .slot .x, .sn-cell .x, .mat-cell .mx { top: 0; right: 0; width: 44px; height: 44px; padding: 11px; border-radius: 50%; background-clip: content-box; }
+        .sn-cell .x { padding: 12px; }
+        .mat-cell .mx { padding: 13px; }
+        .slot .x { font-size: 14px; }
+        .lib-cell .ck { top: 0; right: 0; width: 44px; height: 44px; padding: 12px; border: 0; outline: 2px solid #fff; outline-offset: -14px; background-clip: content-box; display: flex; align-items: center; justify-content: center; }
+        .main-tabs .bk-btn { width: auto; min-width: 44px; height: 44px; padding: 0 8px; font-size: 12px; font-weight: 700; color: #475569; }
+        .main-tabs .mtab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+        .topbar .f input, .topbar .reset, .topbar .export { min-height: 44px; height: 44px; }
+        .topbar .f input, .nm, .lib-batch-title input { font-size: 16px; }
+        .goalbtn { min-height: 44px; display: inline-flex; align-items: center; }
+        .nm, .card-head .cp, .del, .add, .goal-form .gf input, .lib-bar button, .swap-btn { min-height: 44px; }
+        .card-head .cp { min-width: 44px; }
+        .lib-bar .lb-btn.off { width: 44px; height: 44px; }
+        .lib-batch-title { padding: 12px 0; }
+        .lib-batch-del, .lib-batch-sel { position: relative; }
+        .lib-batch-del::before { content: ''; position: absolute; inset: -9px -8px -9px -2px; }
+        .lib-batch-sel::before { content: ''; position: absolute; inset: -9px -2px -9px -8px; }
+        .lib-batch-sel { border: 1px solid #cbd5e1; background: #fff; color: #2563eb; border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+        .ord-btns { gap: 6px; }
+        .ord-btns button { position: relative; width: 36px; height: 36px; }
+        .ord-btns button::before { content: ''; position: absolute; inset: -4px; }
+        .addr-chips button { min-height: 44px; padding: 8px 12px; }
+        .lib-import, .seq-actions .seq-add, .seq-modal-actions .go, .lib-modal-actions button, .guide-btn { min-height: 48px; }
+        .exp-menu button { min-height: 52px; }
+        .goal-cancel, .pv-used-tag button { min-height: 44px; }
+
+        /* 4) 顶栏收紧（高度和原来持平）+ iPhone 添加到主屏幕后状态栏不压住输入框（顶部安全区铺主题绿） */
+        .topbar { padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+        .topbar::before, .ord-head::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #16a34a; pointer-events: none; }
+        .topbar .row2 + .row2 { margin-top: 6px; }
+        .md-segment { margin-top: 8px; }
+        .md-segment .seg-btn { padding: 7px 4px; }
+        .seq-modal, .lib-modal { padding-top: max(5vh, calc(env(safe-area-inset-top, 0px) + 16px)); }
+        .ord-head { position: sticky; top: 0; left: auto; right: auto; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+        .ord-grid { margin-top: 10px; }
+        .toast { top: calc(60px + env(safe-area-inset-top, 0px)); width: max-content; }   /* 原版 left:50% 导致宽度只有半屏，长提示被挤成细高条 */
+        .toast-act { margin-left: 10px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; background: rgba(255,255,255,.16); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .toast-act:active { background: rgba(255,255,255,.3); }
+        .toast.has-act { top: auto; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; text-align: left; white-space: normal; }
+        .toast.has-act .toast-act { margin-left: 0; flex: none; }
+
+        /* 5) 底部：导航变高后同步偏移；进度条更醒目且可点改目标 */
+        .goalbar, .lib-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
+        body { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important; }
+        .goalbar { cursor: pointer; padding: 7px 12px; }
+        .goalbar .track { height: 10px; background: #dbe3ec; }
+        .goalbar .g:active { opacity: .7; }
+
+        /* 6) 反馈：按压态、键盘焦点环、尊重「减少动效」 */
+        :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        .topbar .f input:focus, .nm:focus, .seq-modal-card input:focus, .seq-modal-card select:focus, .lib-modal-card select:focus, .wm-note input:focus, .goal-form .gf input:focus { box-shadow: 0 0 0 3px rgba(37,99,235,.22); }
+        button, .lib-cell { transition: transform .12s ease, background-color .15s ease, opacity .15s ease; }
+        .mtab:active, .lib-import:active, .topbar .export:active, .topbar .reset:active, .goalbtn:active, .card-head .cp:active, .del:active, .lib-batch-del:active, .lib-batch-sel:active, .lib-bar button:active, .seq-modal-actions button:active, .lib-modal-actions button:active, .copy-actions button:active, .goal-cancel:active, .add:active, .batch-all:active, .bk-btn:active, .pv-used-tag button:active, .lib-cell:active { transform: scale(.97); opacity: .88; }
+        .seg-btn:active, .mtab.active:active { transform: none; opacity: 1; filter: brightness(.95); }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+        /* 7) 细节：卡片、空状态、宽屏居中 */
+        .card { border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+        .lib-empty { background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 44px 20px; }
+        .seq-modal-card .type-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 原版 4 个挤一行，手机上「盒装陈列」折成两行 */
+        .seq-modal-card .type-checks .tc { min-width: 0; white-space: nowrap; }
+        .lib-modal-actions .go { flex: 1.7; }   /* 「送去 + 标记已用」原版折行 */
+        .lib-modal-actions .clr { flex: 1; }
+        .wx-tips { font-size: 14px; color: #334155; line-height: 1.7; margin-bottom: 14px; text-align: left; }
+        .wx-tips p { margin-bottom: 6px; }
+        .wx-tips b { color: #0f172a; }
+        .wx-tip { font-size: 13px; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 9px; margin-bottom: 10px; line-height: 1.6; text-align: left; }
+        @media (min-width: 800px) {
+            .topbar { max-width: 760px; margin: 0 auto; border-radius: 0 0 14px 14px; }
+            .main-tabs, .goalbar, .lib-bar { left: 50%; right: auto; transform: translateX(-50%); width: 100%; max-width: 760px; border-radius: 16px 16px 0 0; }
+        }
+        @media (max-width: 340px) {
+            .mtab { font-size: 12px; padding: 11px 0; }
+            .main-tabs .bk-btn { padding: 0 6px; }
+        }
     </style>
 </head>
 <body>
     <!-- 🎯 目标家数设置弹窗 -->
-    <div id="goalOverlay" class="guide-overlay">
+    <div id="goalOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
         <div class="guide-card">
-            <h3 class="guide-title">🎯 目标家数设置</h3>
+            <h3 class="guide-title" id="goalTitle">🎯 目标家数设置</h3>
             <div class="goal-form">
-                <div class="gf"><label>📅 大日期</label><input id="gf-zhuti" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
-                <div class="gf"><label>📦 盒装陈列</label><input id="gf-hezhuang" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
-                <div class="gf"><label>🔥 多点陈列</label><input id="gf-shineng" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
-                <div class="gf"><label>🆕 新老网点</label><input id="gf-xindaan" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
+                <div class="gf"><label for="gf-zhuti">📅 大日期</label><input id="gf-zhuti" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
+                <div class="gf"><label for="gf-hezhuang">📦 盒装陈列</label><input id="gf-hezhuang" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
+                <div class="gf"><label for="gf-shineng">🔥 多点陈列</label><input id="gf-shineng" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
+                <div class="gf"><label for="gf-xindaan">🆕 新老网点</label><input id="gf-xindaan" type="number" min="1" max="999" step="1" inputmode="numeric"></div>
             </div>
             <div class="goal-note">只改目标家数（进度条），不动已整理的门店照片。</div>
             <button class="guide-btn" id="goalSaveBtn" type="button">✅ 保存</button>
@@ -349,9 +458,10 @@
     </div>
 
     <!-- 打包选项弹窗 -->
-    <div id="exportOverlay" class="guide-overlay">
+    <div id="exportOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
         <div class="guide-card">
-            <h3 class="guide-title">📦 选择打包内容</h3>
+            <h3 class="guide-title" id="exportTitle">📦 选择打包内容</h3>
+            <div class="wx-tip" id="wxTip" style="display:none">⚠️ 微信里下载不了压缩包：请点右上角 ··· →「在浏览器打开」，再回来点打包</div>
             <div class="exp-menu">
                 <button class="e1" id="exp-zhuti" type="button">📅 只打包大日期<small>压缩包里只有「大日期」文件夹</small></button>
                 <button class="e2" id="exp-hezhuang" type="button">📦 只打包盒装陈列<small>压缩包里只有「盒装陈列」文件夹</small></button>
@@ -363,16 +473,30 @@
         </div>
     </div>
 
+    <!-- 微信内打开提示：微信里下载不了压缩包，且「清理缓存」会把本地数据清掉 -->
+    <div id="wxOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+        <div class="guide-card">
+            <h3 class="guide-title" id="wxTitle">💬 你在微信里打开了本页</h3>
+            <div class="wx-tips">
+                <p><b>1.</b> 微信里<b>下载不了压缩包</b>，点「打包」会没反应</p>
+                <p><b>2.</b> 微信「清理缓存」会把这里存的<b>门店和照片</b>一起清掉</p>
+                <p><b>3.</b> 请点右上角 <b>···</b> → <b>在浏览器打开</b>，再用浏览器菜单里的「添加到桌面」当 App 用</p>
+            </div>
+            <button class="guide-btn" id="wxOkBtn" type="button">我知道了</button>
+            <button class="goal-cancel" id="wxCopyBtn" type="button">复制链接，去浏览器粘贴打开</button>
+        </div>
+    </div>
+
     <div id="mainContent" class="mobile-container-wrap">
 
 <!-- ============ 底部标签栏（照片库/整理 + 备份） ============ -->
-    <nav class="main-tabs">
+    <nav class="main-tabs" aria-label="主功能">
         <button class="mtab" id="mtab-lib" type="button">📷 照片库</button>
         <button class="mtab" id="mtab-wm" type="button">🖊️ 水印</button>
         <button class="mtab active" id="mtab-md" type="button">🗂️ 整理</button>
         <span class="bk-bar">
-            <button class="bk-btn" id="bkSave" type="button" title="备份：导出全部数据（照片库+门店）">💾</button>
-            <button class="bk-btn" id="bkLoad" type="button" title="恢复：从备份文件还原">↩️</button>
+            <button class="bk-btn" id="bkSave" type="button" title="备份：导出全部数据（照片库+门店）">备份</button>
+            <button class="bk-btn" id="bkLoad" type="button" title="恢复：从备份文件还原">恢复</button>
         </span>
         <input type="file" id="bkFile" accept=".json,application/json" hidden>
     </nav>
@@ -385,7 +509,7 @@
                     <div class="phead-s" id="libStat">还没有照片，导入后长期保存</div>
                 </div>
                 <button class="lib-import" id="libImportBtn" type="button">➕ 导入照片</button>
-                <div class="lib-mini">导入自动压缩 · 勾选后送整理（自动标记已用）</div>
+                <div class="lib-mini">导入自动压缩 · 点右上角小圈 / 大图里「选中」/ 批次「全选」→ 送整理（自动标记已用）</div>
                 <input type="file" id="libFileInput" accept="image/*" multiple hidden>
                 <div id="libList"></div>
                 <div class="lib-empty" id="libEmpty">库里还没照片，点上面 ➕ 导入<br><small>照片自动压缩到长边1600px；💾备份含照片库</small></div>
@@ -393,14 +517,14 @@
         </section>
 
         <!-- 照片库送整理：两步选（分类→门店） -->
-        <div class="lib-modal" id="libStoreModal">
+        <div class="lib-modal" id="libStoreModal" role="dialog" aria-modal="true" aria-labelledby="libStoreTitle">
             <div class="lib-modal-card">
-                <div class="lib-modal-title">送到哪家门店？</div>
-                <div class="f"><label>分类 *</label>
+                <div class="lib-modal-title" id="libStoreTitle">送到哪家门店？</div>
+                <div class="f"><label for="libTabSel">分类 *</label>
                     <select id="libTabSel"><option value="zhuti">大日期</option><option value="hezhuang">盒装陈列</option><option value="shineng">多点陈列</option><option value="xindaan">新老网点</option></select>
                 </div>
-                <div class="f"><label>门店 *</label><select id="libStoreSel" class="lib-sel"></select></div>
-                <div class="f"><label>放到哪个位置？ *</label>
+                <div class="f"><label for="libStoreSel">门店 *</label><select id="libStoreSel" class="lib-sel"></select></div>
+                <div class="f"><label for="libSlotSel">放到哪个位置？ *</label>
                     <select id="libSlotSel"><option value="door">门头（1张）</option><option value="shelf">陈列</option></select>
                 </div>
                 <div class="lib-modal-actions">
@@ -411,7 +535,7 @@
         </div>
 
         <!-- 一照两用：门店卡⧉ → 这家店的照片也算进其他分类 -->
-        <div class="lib-modal" id="copyStoreModal">
+        <div class="lib-modal" id="copyStoreModal" role="dialog" aria-modal="true" aria-labelledby="copyStoreTitle">
             <div class="lib-modal-card">
                 <div class="lib-modal-title" id="copyStoreTitle">也算进哪个分类？</div>
                 <div class="copy-actions" id="copyActions"></div>
@@ -426,15 +550,16 @@
             <span class="cnt" id="libCnt">已选 0 张</span>
             <button class="b1" id="libSendBtn" type="button">➡️ 送整理</button>
             <button class="b2" id="libWmBtn" type="button">🖊️ 送水印</button>
-            <button class="b3" id="libDelBtn" type="button">🗑️</button>
-            <button class="lb-btn off" id="libClear" type="button">✕</button>
+            <button class="b3" id="libDelBtn" type="button" aria-label="删除已选照片">🗑️</button>
+            <button class="lb-btn off" id="libClear" type="button" aria-label="取消选择">✕</button>
         </div>
 
         <!-- 放大层（双指缩放/拖动/双击 + 已用标记） -->
-        <div class="pv-overlay" id="pvOverlay">
+        <div class="pv-overlay" id="pvOverlay" role="dialog" aria-modal="true" aria-label="照片预览">
             <img id="pvImg" alt="">
             <div class="pv-used-tag" id="pvUsedTag" style="display:none">
                 <span class="tag" id="pvUsedTxt"></span>
+                <button id="pvSelBtn" type="button">选中</button>
                 <button id="pvUsedBtn" type="button">取消标记</button>
             </div>
         </div>
@@ -443,7 +568,7 @@
     <section id="wm-panel" class="main-panel">
         <div class="wm-wrap">
             <div class="wm-note">
-                <label>水印备注行（全局，所有照片共用）</label>
+                <label for="wmNoteInput">水印备注行（全局，所有照片共用）</label>
                 <input id="wmNoteInput" type="text" maxlength="50" placeholder="力诚食品-泉州办-何非凡">
             </div>
             <div class="seq-status">
@@ -461,9 +586,9 @@
         </div>
 
         <!-- 门店信息弹框 -->
-        <div class="seq-modal" id="seqModal">
+        <div class="seq-modal" id="seqModal" role="dialog" aria-modal="true" aria-labelledby="seqTitle">
             <div class="seq-modal-card">
-                <div class="seq-modal-title">🏪 填写门店信息 <span id="smProgress" style="font-size:13px;color:#2563eb;font-weight:600"></span></div>
+                <div class="seq-modal-title" id="seqTitle">🏪 填写门店信息 <span id="smProgress" style="font-size:13px;color:#2563eb;font-weight:600"></span></div>
                 <div class=seq-pair id=smPair></div>
                 <button class=swap-btn id=smSwap type=button>⇄ 门头/陈列 对调</button>
                 <div class="f"><label>入库分类 *（可多选，一照两用）</label>
@@ -474,14 +599,14 @@
                         <label class="tc"><input type="checkbox" value="xindaan"><span>🆕 新老网点</span></label>
                     </div>
                 </div>
-                <div class="f"><label>门店名 *</label><input id="smStore" type="text" maxlength="40" placeholder="沃尔玛" autocomplete="off"></div>
-                <div class="f"><label>地址（点下方可快速填入）*</label>
+                <div class="f"><label for="smStore">门店名 *</label><input id="smStore" type="text" maxlength="40" placeholder="沃尔玛" autocomplete="off"></div>
+                <div class="f"><label for="smAddr">地址（点下方可快速填入）*</label>
                     <input id="smAddr" type="text" maxlength="60" placeholder="泉州市·沃尔玛" autocomplete="off">
                     <div class="addr-chips" id="smAddrChips"></div>
                 </div>
                 <div class="row" style="display:flex;gap:10px;">
-                    <div class="f" style="flex:1"><label>第1张时间 *</label><input id="smTime" type="time"></div>
-                    <div class="f" style="flex:1"><label>日期 *</label><input id="smDate" type="date"></div>
+                    <div class="f" style="flex:1"><label for="smTime">第1张时间 *</label><input id="smTime" type="time"></div>
+                    <div class="f" style="flex:1"><label for="smDate">日期 *</label><input id="smDate" type="date"></div>
                 </div>
                 <div class="seq-modal-actions">
                     <button class="go" id="smOk" type="button">✅ 确认加水印</button>
@@ -491,7 +616,7 @@
         </div>
 
         <!-- 批量顺序确认页 -->
-        <div class=ord-modal id=ordModal>
+        <div class=ord-modal id=ordModal role="dialog" aria-modal="true" aria-label="确认照片顺序">
             <div class=ord-head>
                 <div class=ord-title>📋 确认照片顺序</div>
                 <div class=ord-sub>顺序 = 门头/陈列的配对（1门头+2陈列 自动成组）；不对就：点两张互换 / ←→微调 / ×踢掉</div>
@@ -508,41 +633,41 @@
         <section id="store-panel" class="top-panel main-panel active">
             <div class="topbar">
                 <div class="row2">
-                    <div class="f"><label>业务员名字</label><input id="nameInput" type="text" placeholder="张三" maxlength="40"></div>
-                    <div class="f"><label>日期</label><input id="dateInput" type="date"></div>
+                    <div class="f"><label for="nameInput">业务员名字</label><input id="nameInput" type="text" placeholder="张三" maxlength="40"></div>
+                    <div class="f"><label for="dateInput">日期</label><input id="dateInput" type="date"></div>
                 </div>
                 <div class="row2">
                     <button class="reset" id="mdResetBtn" type="button">🗑️ 重置</button>
                     <button class="goalbtn" id="goalBtn" type="button">🎯 目标</button>
                     <button class="export" id="exportBtn" type="button">📦 打包</button>
                 </div>
-                <div class="md-segment">
-                    <button class="seg-btn active" id="tab-zhuti" type="button">大日期<small id="cnt-zhuti">0家</small></button>
-                    <button class="seg-btn gt" id="tab-hezhuang" type="button">盒装陈列<small id="cnt-hezhuang">0家</small></button>
-                    <button class="seg-btn sn" id="tab-shineng" type="button">多点陈列<small id="cnt-shineng">0家</small></button>
-                    <button class="seg-btn dp" id="tab-xindaan" type="button">新老网点<small id="cnt-xindaan">0家</small></button>
+                <div class="md-segment" role="tablist" aria-label="门店分类">
+                    <button class="seg-btn active" id="tab-zhuti" type="button" role="tab" aria-controls="zhuti-panel">大日期<small id="cnt-zhuti">0家</small></button>
+                    <button class="seg-btn gt" id="tab-hezhuang" type="button" role="tab" aria-controls="hezhuang-panel">盒装陈列<small id="cnt-hezhuang">0家</small></button>
+                    <button class="seg-btn sn" id="tab-shineng" type="button" role="tab" aria-controls="shineng-panel">多点陈列<small id="cnt-shineng">0家</small></button>
+                    <button class="seg-btn dp" id="tab-xindaan" type="button" role="tab" aria-controls="xindaan-panel">新老网点<small id="cnt-xindaan">0家</small></button>
                 </div>
             </div>
 
             <div class="panels">
-                <section id="zhuti-panel" class="panel active">
+                <section id="zhuti-panel" class="panel active" role="tabpanel" aria-labelledby="tab-zhuti">
                     <div class="ptitle">📅 大日期 — 每家：门店名 + 单据照1张（不拍门头）</div>
                     <label class="batch-all"><input type="file" accept="image/*" multiple>📤 批量上传（每1张 = 1家单据）</label>
                     <div class="list" id="zhuti-list" data-tab="zhuti"></div>
                     <button class="add" id="add-zhuti" type="button">＋ 添加一家大日期门店</button>
                 </section>
-                <section id="hezhuang-panel" class="panel block-gt">
+                <section id="hezhuang-panel" class="panel block-gt" role="tabpanel" aria-labelledby="tab-hezhuang">
                     <div class="ptitle">📦 盒装陈列 — 每家：门店名 + 门头照 + 盒装照</div>
                     <label class="batch-all"><input type="file" accept="image/*" multiple>📤 批量上传（门头-盒装）</label>
                     <div class="list" id="hezhuang-list" data-tab="hezhuang"></div>
                     <button class="add" id="add-hezhuang" type="button">＋ 添加一家盒装陈列门店</button>
                 </section>
-                <section id="shineng-panel" class="panel block-sn">
+                <section id="shineng-panel" class="panel block-sn" role="tabpanel" aria-labelledby="tab-shineng">
                     <div class="ptitle">🔥 多点陈列 — 每家：门店名 + 门头照1张 + 陈列照1~5张</div>
                     <div class="list" id="shineng-list" data-tab="shineng"></div>
                     <button class="add" id="add-shineng" type="button">＋ 添加一家多点陈列门店</button>
                 </section>
-                <section id="xindaan-panel" class="panel block-dp">
+                <section id="xindaan-panel" class="panel block-dp" role="tabpanel" aria-labelledby="tab-xindaan">
                     <div class="ptitle">🆕 新老网点 — 每家：门店名 + 门头照 + 陈列照</div>
                     <label class="batch-all"><input type="file" accept="image/*" multiple>📤 批量上传（门头-陈列）</label>
                     <div class="list" id="xindaan-list" data-tab="xindaan"></div>
@@ -550,7 +675,7 @@
                 </section>
             </div>
         </section>
-        <div class="toast" id="toast"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
         <!-- 底部目标进度条：大日期7家 / 盒装陈列80家 / 多点陈列10家 / 新老网点15家 -->
         <div class="goalbar" id="goalBar">
@@ -621,7 +746,16 @@
     function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
     function ext(name){ const m=((name||'').match(/\.([a-zA-Z0-9]+)$/)||[,'jpg'])[1].toLowerCase(); return m==='jpeg'?'jpg':m; }
     function clean(s){ return (s||'').replace(/[\\/:*?"<>|\s]+/g,'').trim(); }
-    function toast(msg,t){ toastEl.textContent=msg; toastEl.className='toast show'+(t?' '+t:''); clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),t==='err'?5000:2400); }
+    function toast(msg,t,ms){ toastEl.textContent=msg; toastEl.style.pointerEvents='none'; toastEl.setAttribute('aria-live',t==='err'?'assertive':'polite'); toastEl.className='toast show'+(t?' '+t:''); clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.classList.remove('show'),ms||(t==='err'?5000:2400)); }
+    // 带「撤销」的提示：删门店/删照片撤不回，给 6 秒反悔期（比每次弹确认框顺手）
+    function toastAction(msg, fn){
+        toast(msg,'');
+        toastEl.style.pointerEvents='auto'; toastEl.classList.add('has-act');
+        const b=document.createElement('button'); b.type='button'; b.className='toast-act'; b.textContent='撤销';
+        b.addEventListener('click', ()=>{ clearTimeout(toast._t); toastEl.classList.remove('show'); toastEl.style.pointerEvents='none'; try{ fn(); }catch(e){} });
+        toastEl.appendChild(b);
+        clearTimeout(toast._t); toast._t=setTimeout(()=>{ toastEl.classList.remove('show'); toastEl.style.pointerEvents='none'; }, 6000);
+    }
     function readAsDataURL(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob); }); }
     const thumbOf = p => p ? (p.thumb||p.data||'') : '';
     const fullOf  = p => p ? (p.full||p.data||'') : '';
@@ -652,12 +786,12 @@
             ? `<div class="mat-row">${s.materials.map((m,i)=>{
                 const d=m.usedAt?new Date(m.usedAt):null;
                 const ds=d?`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
-                return `<div class="mat-cell" data-mi="${i}"><img src="${m.thumb}" alt="" loading="lazy">${ds?`<span class="mused">✓${ds}</span>`:''}<button class="mx" type="button">✕</button></div>`;
+                return `<div class="mat-cell" data-mi="${i}"><img src="${m.thumb}" alt="" loading="lazy">${ds?`<span class="mused">✓${ds}</span>`:''}<button class="mx" type="button" aria-label="移除素材照">✕</button></div>`;
             }).join('')}</div>` : '';
         const head=`<div class="card-head">
                 <span class="num"></span>
-                <input class="nm" type="text" maxlength="40" placeholder="输入门店名" value="${esc(s.store)}">
-                <button class="cp" type="button" title="一照两用：这家店的照片也算进其他分类">⧉</button>
+                <input class="nm" type="text" aria-label="门店名" maxlength="40" placeholder="输入门店名" value="${esc(s.store)}">
+                <button class="cp" type="button" title="一照两用：这家店的照片也算进其他分类" aria-label="一照两用：也算进其他分类">⧉</button>
                 <button class="del" type="button">删除</button>
             </div>`;
         // 大日期：只要1张单据照（不拍门头），复用 second 字段存单据
@@ -667,7 +801,7 @@
             <div class="imgs">
                 <div class="slot ${s.second?'has':''}" data-type="second">
                     <label class="tap"><input type="file" accept="image/*"><span class="ph">单据</span><img class="pv" src="${thumbOf(s.second)}" alt=""></label>
-                    <span class="tag">单据</span><button class="x" type="button">✕</button>
+                    <span class="tag">单据</span><button class="x" type="button" aria-label="移除照片">✕</button>
                 </div>
             </div>
             ${mats}
@@ -681,13 +815,13 @@
             <div class="imgs">
                 <div class="slot ${s.door?'has':''}" data-type="door">
                     <label class="tap"><input type="file" accept="image/*"><span class="ph">门头</span><img class="pv" src="${thumbOf(s.door)}" alt=""></label>
-                    <span class="tag">门头</span><button class="x" type="button">✕</button>
+                    <span class="tag">门头</span><button class="x" type="button" aria-label="移除照片">✕</button>
                 </div>
             </div>
             <div class="sn-photos">
                 <div class="sn-title">陈列照 ${photos.length}/5（1~5张）</div>
                 <div class="sn-grid">
-                    ${photos.map((p,i)=>`<div class="sn-cell" data-pi="${i}"><img src="${thumbOf(p)}" alt="" loading="lazy"><button class="x" type="button">✕</button></div>`).join('')}
+                    ${photos.map((p,i)=>`<div class="sn-cell" data-pi="${i}"><img src="${thumbOf(p)}" alt="" loading="lazy"><button class="x" type="button" aria-label="移除照片">✕</button></div>`).join('')}
                     ${photos.length<5?`<label class="sn-add" title="添加陈列照"><input type="file" accept="image/*" multiple>＋</label>`:''}
                 </div>
             </div>
@@ -700,11 +834,11 @@
             <div class="imgs">
                 <div class="slot ${s.door?'has':''}" data-type="door">
                     <label class="tap"><input type="file" accept="image/*"><span class="ph">门头</span><img class="pv" src="${thumbOf(s.door)}" alt=""></label>
-                    <span class="tag">门头</span><button class="x" type="button">✕</button>
+                    <span class="tag">门头</span><button class="x" type="button" aria-label="移除照片">✕</button>
                 </div>
                 <div class="slot ${s.second?'has':''}" data-type="second">
                     <label class="tap"><input type="file" accept="image/*"><span class="ph">${lab}</span><img class="pv" src="${thumbOf(s.second)}" alt=""></label>
-                    <span class="tag">${lab}</span><button class="x" type="button">✕</button>
+                    <span class="tag">${lab}</span><button class="x" type="button" aria-label="移除照片">✕</button>
                 </div>
             </div>
             ${mats}
@@ -760,7 +894,7 @@
     function switchTab(tab){
         curTab=tab;
         ALL_TABS.forEach(t=>{
-            md$('#tab-'+t).classList.toggle('active', tab===t);
+            md$('#tab-'+t).classList.toggle('active', tab===t); md$('#tab-'+t).setAttribute('aria-selected', tab===t?'true':'false');
             md$('#tab-'+t).classList.toggle('gt', tab===t && t==='hezhuang');
             md$('#tab-'+t).classList.toggle('sn', tab===t && t==='shineng');
             md$('#tab-'+t).classList.toggle('dp', tab===t && t==='xindaan');
@@ -826,20 +960,24 @@
             const card=e.target.closest('.store-card'); if(!card) return;
             const id=+card.dataset.id; const s=findStore(tab,id);
             const mx=e.target.closest('.mx');
-            if(mx && s){ const mi=+mx.closest('.mat-cell').dataset.mi; if(s.materials && s.materials[mi]){ s.materials.splice(mi,1); renderList(tab); scheduleSave(); } return; }
+            if(mx && s){ const mi=+mx.closest('.mat-cell').dataset.mi; if(s.materials && s.materials[mi]){ const gone=s.materials.splice(mi,1)[0]; renderList(tab); scheduleSave();
+                    toastAction('已移除 1 张素材照', ()=>{ if(!mdData[tab].includes(s)) return; s.materials.splice(Math.min(mi,s.materials.length),0,gone); renderList(tab); scheduleSave(); }); } return; }
             const mc=e.target.closest('.mat-cell');
             if(mc && s){ const m=(s.materials||[])[+mc.dataset.mi]; if(m){ openPv(m.full); } return; }
             // 多点陈列陈列墙：✕删单张 / 点图放大
             const snx=e.target.closest('.sn-cell .x');
-            if(snx && s){ const pi=+snx.closest('.sn-cell').dataset.pi; if(Array.isArray(s.photos)){ s.photos.splice(pi,1); renderList(tab); scheduleSave(); } return; }
+            if(snx && s){ const pi=+snx.closest('.sn-cell').dataset.pi; if(Array.isArray(s.photos) && s.photos[pi]){ const gone=s.photos.splice(pi,1)[0]; renderList(tab); scheduleSave();
+                toastAction('已移除 1 张陈列照', ()=>{ if(!mdData[tab].includes(s)) return; if(!Array.isArray(s.photos)) s.photos=[]; s.photos.splice(Math.min(pi,s.photos.length),0,gone); renderList(tab); scheduleSave(); }); } return; }
             const snimg=e.target.closest('.sn-cell img');
             if(snimg && s){ const p=(s.photos||[])[+snimg.closest('.sn-cell').dataset.pi]; if(p){ openPv(fullOf(p)); } return; }
             const x=e.target.closest('.x');
-            if(x){ const type=x.closest('.slot').dataset.type; if(s) s[type]=null; updateSlot(card,type,null); scheduleSave(); return; }
+            if(x){ const type=x.closest('.slot').dataset.type; if(!s || !s[type]) return; const gone=s[type]; s[type]=null; updateSlot(card,type,null); scheduleSave();
+                toastAction('已移除「'+(s.store.trim()||'未命名')+'」的'+(type==='door'?'门头':SECOND_LABEL[tab])+'照', ()=>{ if(!mdData[tab].includes(s)) return; if(!s[type]) s[type]=gone; renderList(tab); scheduleSave(); }); return; }
             const cp=e.target.closest('.cp');
             if(cp && s){ openCopyStore(tab, id); return; }
             const del=e.target.closest('.del');
-            if(del){ mdData[tab]=mdData[tab].filter(z=>z.id!==id); card.remove(); updateCount(tab); scheduleSave(); return; }
+            if(del){ if(!s) return; const idx=mdData[tab].findIndex(z=>z.id===id); if(idx<0) return; mdData[tab].splice(idx,1); updateCount(tab); scheduleSave(); card.remove();
+                toastAction('已删除「'+(s.store.trim()||'未命名')+'」（'+TAB_NAME[tab]+'第'+(idx+1)+'家，含照片）', ()=>{ if(mdData[tab].some(z=>z.id===id)) return; mdData[tab].splice(Math.min(idx,mdData[tab].length),0,s); renderList(tab); updateCount(tab); scheduleSave(); }); return; }
         });
         list.addEventListener('input', e=>{
             const nm=e.target.closest('.nm'); if(!nm) return;
@@ -972,6 +1110,10 @@
     }
     function fmtDate(v){ const [y,m,d]=v.split('-').map(Number); return `${y}年${m}月${d}日`; }
     function dataUrlToBlob(d){ const [h,b]=d.split(','); const mime=(h.match(/:(.*?);/)||[,'image/jpeg'])[1]; const bin=atob(b); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); return new Blob([a],{type:mime}); }
+    // 第三方库按需补载：页面用 defer 加载不阻塞首屏；弱网下导出时再补，双 CDN 兜底，单个 8 秒超时
+    function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); const t=setTimeout(()=>{ s.remove(); rej(new Error('timeout')); }, 8000); s.src=src; s.onload=()=>{ clearTimeout(t); res(); }; s.onerror=()=>{ clearTimeout(t); s.remove(); rej(new Error('load fail')); }; document.head.appendChild(s); }); }
+    async function ensureLib(g, a, b){ for(const src of [a,b]){ if(window[g]) return; try{ await loadScript(src); }catch(e){} } }
+    const IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent);   // 微信内置浏览器：下载压缩包会被拦，见文件末尾的微信提示
 
     // 打包选项弹窗
     const exportOverlay = md$('#exportOverlay');
@@ -992,8 +1134,10 @@
         if(!dateInput.value){ toast('请选日期','err'); return; }
         if(!tabs.some(tab=>mdData[tab].length)){ toast('该分类还没添加门店','err'); return; }
         const issues=validate(tabs);
-        if(issues.length){ toast('这些门店不完整（店名/照片没填的不能导出），补全或删除：\n\n'+issues.join('\n'),'err'); return; }
-        if(typeof JSZip==='undefined'){ toast('压缩库加载失败，刷新重试','err'); return; }
+        if(issues.length){ const show=issues.slice(0,6).join('\n')+(issues.length>6?'\n…另有 '+(issues.length-6)+' 家，补完上面的再点打包会继续列出':''); toast('这些门店不完整（店名/照片没填的不能导出），补全或删除：\n\n'+show,'err',issues.length>6?9000:5000); return; }
+        if(typeof JSZip==='undefined'){ await ensureLib('JSZip','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js'); }
+        if(typeof JSZip==='undefined'){ toast('压缩库加载失败，检查网络后再点打包','err'); return; }
+        if(typeof saveAs!=='function'){ await ensureLib('saveAs','https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js','https://cdn.bootcdn.net/ajax/libs/file-saver/2.0.5/FileSaver.min.js'); }
         const old=exportBtn.textContent; exportBtn.disabled=true;
         try{
             const items=[];
@@ -1024,7 +1168,7 @@
             const zipName=`${name}+${fmtDate(dateInput.value)}${tag}.zip`;
             if (typeof saveAs==='function'){ saveAs(out, zipName); }
             else { const a=document.createElement('a'); a.href=URL.createObjectURL(out); a.download=zipName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }
-            toast('✅ '+zipName,'ok');
+            toast(IN_WECHAT ? '已生成「'+zipName+'」，但微信里下载不了 → 点右上角 ··· 选「在浏览器打开」后再打包' : '✅ '+zipName, IN_WECHAT?'err':'ok', IN_WECHAT?9000:undefined);
         }catch(err){ toast('打包失败：'+err.message,'err'); }
         finally{ exportBtn.disabled=false; exportBtn.textContent=old; }
     }
@@ -1044,15 +1188,17 @@
     // ======================================================
     let curMain = 'md';
     const MAIN_TABS = ['lib','wm','md'];
+    const mainScroll={};   // 记住每个主标签的滚动位置，切回来不跳顶
     function switchMainTab(m){
+        mainScroll[curMain]=window.scrollY;
         curMain = m;
         MAIN_TABS.forEach(k=>{
-            md$('#mtab-'+k).classList.toggle('active', m===k);
+            md$('#mtab-'+k).classList.toggle('active', m===k); if(m===k) md$('#mtab-'+k).setAttribute('aria-current','page'); else md$('#mtab-'+k).removeAttribute('aria-current');
             const p=document.getElementById(k==='md'?'store-panel':(k+'-panel'));
             p.classList.toggle('active', m===k);
         });
         if(m!=='lib'){ libSel.clear(); libBarUpdate(); document.getElementById('libBar').classList.remove('show'); }
-        window.scrollTo({top:0});
+        window.scrollTo({top: mainScroll[m]||0});
     }
     MAIN_TABS.forEach(k=> md$('#mtab-'+k).addEventListener('click', ()=>switchMainTab(k)) );
 
@@ -1174,6 +1320,7 @@
                 <div class="lib-batch-head">
                     <span class="lib-batch-title" data-bid="${b.id}" title="点一下改名">${esc(b.title)}</span>
                     <span class="lib-batch-meta">${ps.length}张${used?` · 已用${used}`:''}</span>
+                    <button class="lib-batch-sel" data-bid="${b.id}" type="button" title="全选本批次">全选</button>
                     <button class="lib-batch-del" data-bid="${b.id}" type="button">删批次</button>
                 </div>
                 <div class="lib-grid">
@@ -1208,6 +1355,8 @@
             libBatches=libBatches.filter(b=>b.id!==bid);
             libRender(); toast('已删批次','ok'); return;
         }
+        const selAll=e.target.closest('.lib-batch-sel');
+        if(selAll){ libPhotos.filter(p=>p.batchId===selAll.dataset.bid).forEach(p=>libSel.add(p.id)); libRender(); return; }
         const title=e.target.closest('.lib-batch-title');
         if(title){
             const bid=title.dataset.bid;
@@ -1259,6 +1408,8 @@
                 else{ md$('#pvUsedTxt').textContent='还没用过'; md$('#pvUsedBtn').textContent='标记已用'; }
             };
             upd();
+            const selBtn=md$('#pvSelBtn'); selBtn.style.display=''; selBtn.textContent=libSel.has(photo.id)?'取消选中':'选中';
+            selBtn.onclick=()=>{ if(libSel.has(photo.id)) libSel.delete(photo.id); else libSel.add(photo.id); selBtn.textContent=libSel.has(photo.id)?'取消选中':'选中'; libRender(); };
             md$('#pvUsedBtn').onclick=async ()=>{
                 photo.usedAt = photo.usedAt ? null : new Date().toISOString();
                 await libPut('libPhotos', photo);
@@ -1267,6 +1418,7 @@
             };
         }else{
             tag.style.display='none';
+            md$('#pvSelBtn').style.display='none'; md$('#pvSelBtn').onclick=null;
             md$('#pvUsedBtn').onclick=null;
         }
         md$('#pvOverlay').classList.add('open');
@@ -1763,10 +1915,9 @@ function drawLogoText(ctx, canvas, effectiveScale) {
     }
     function previewSeqPhoto(file){
         const url=URL.createObjectURL(file);
-        $('#pvImg').src=url;
-        $('#pvSwap').style.display='none';
-        $('#pvOverlay').classList.add('open');
-        $('#pvOverlay').onclick=()=>{ $('#pvOverlay').classList.remove('open'); $('#pvImg').src=''; URL.revokeObjectURL(url); };
+        // 原版引用了页面上不存在的 #pvSwap，点缩略图放大直接报错打不开；改走统一的 openPv，关闭/缩放交给放大层自己的逻辑
+        openPv(url, null);
+        setTimeout(()=>URL.revokeObjectURL(url), 60000);
     }
     slotDoor.addEventListener('click', ()=>{ if(seq.door) previewSeqPhoto(seq.door.photo); });
     slotSecond.addEventListener('click', ()=>{ if(seq.second) previewSeqPhoto(seq.second.photo); });
@@ -1831,9 +1982,9 @@ function drawLogoText(ctx, canvas, effectiveScale) {
                 <img src="${it.thumb}" alt="" loading="lazy">
                 <span class="ord-role">${i%2===0?'🚪 门头':'📦 陈列'}</span>
                 <div class="ord-btns">
-                    <button type="button" data-act="l" data-i="${i}" title="左移">←</button>
-                    <button type="button" data-act="r" data-i="${i}" title="右移">→</button>
-                    <button type="button" data-act="x" data-i="${i}" title="踢掉">×</button>
+                    <button type="button" data-act="l" data-i="${i}" title="左移" aria-label="左移">←</button>
+                    <button type="button" data-act="r" data-i="${i}" title="右移" aria-label="右移">→</button>
+                    <button type="button" data-act="x" data-i="${i}" title="踢掉" aria-label="移除这张">×</button>
                 </div>
             </div>`).join('');
     }
@@ -2058,6 +2209,41 @@ function drawLogoText(ctx, canvas, effectiveScale) {
         openOrderConfirm(files);
     });
 })();
+    // ========================================================
+    // 键盘 & 语义增强（不改数据逻辑）：Esc 关轻量弹窗、进度条可点改目标、初始选中态
+    // ======================================================
+    (function(){
+        document.addEventListener('keydown', e=>{
+            if(e.key!=='Escape') return;
+            if(md$('#pvOverlay').classList.contains('open')){ closePv(); return; }
+            if(md$('#goalOverlay').classList.contains('open')){ md$('#goalCancelBtn').click(); return; }
+            if(md$('#exportOverlay').classList.contains('open')){ md$('#exp-cancel').click(); return; }
+            if(md$('#libStoreModal').classList.contains('open')){ md$('#libStoreCancel').click(); return; }
+            if(md$('#copyStoreModal').classList.contains('open')){ md$('#copyCancel').click(); return; }
+        });
+        md$('#goalBar').addEventListener('click', ()=>{ if(!md$('#goalOverlay').classList.contains('open')) md$('#goalBtn').click(); });
+        MAIN_TABS.forEach(k=>{ if(k===curMain) md$('#mtab-'+k).setAttribute('aria-current','page'); else md$('#mtab-'+k).removeAttribute('aria-current'); });
+        ALL_TABS.forEach(t=>md$('#tab-'+t).setAttribute('aria-selected', t===curTab?'true':'false'));
+    })();
+
+    // ========================================================
+    // 微信内打开：下载压缩包会被拦、清缓存会清掉本地数据 → 首次打开提示一次，打包弹窗里常驻一行提醒
+    // ======================================================
+    if(IN_WECHAT){
+        const wxo=md$('#wxOverlay');
+        md$('#wxTip').style.display='block';
+        try{ if(localStorage.getItem('lczp_wx_tip')!=='1'){ wxo.classList.add('open'); localStorage.setItem('lczp_wx_tip','1'); } }catch(e){}
+        const closeWx=()=>wxo.classList.remove('open');
+        md$('#wxOkBtn').addEventListener('click', closeWx);
+        wxo.addEventListener('click', e=>{ if(e.target===wxo) closeWx(); });
+        md$('#wxCopyBtn').addEventListener('click', ()=>{
+            const url=location.href, done=()=>toast('链接已复制，去浏览器地址栏粘贴打开','ok');
+            const legacy=()=>{ const i=document.createElement('textarea'); i.value=url; i.style.position='fixed'; i.style.opacity='0'; document.body.appendChild(i); i.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} i.remove(); ok ? done() : toast('复制失败，请手动复制地址','err'); };
+            if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, legacy); } else legacy();
+        });
+        document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeWx(); });
+    }
+
     // 照片库初始加载
     libLoad();
 
