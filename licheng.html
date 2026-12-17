@@ -13,10 +13,10 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%%22%20y1%3D%220%%22%20x2%3D%22100%%22%20y2%3D%22100%%22%3E%3Cstop%20offset%3D%220%%22%20stop-color%3D%22%2316A34A%22/%3E%3Cstop%20offset%3D%22100%%22%20stop-color%3D%22%2315803D%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22url(%23g)%22/%3E%3Crect%20x%3D%22118%22%20y%3D%22295%22%20width%3D%2256%22%20height%3D%22105%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Crect%20x%3D%22198%22%20y%3D%22245%22%20width%3D%2256%22%20height%3D%22155%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22278%22%20y%3D%22185%22%20width%3D%2256%22%20height%3D%22215%22%20rx%3D%2212%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M120%20285%20L208%20235%20L286%20175%20L390%20148%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M358%20122%20L395%20148%20L368%20183%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%%22%20y1%3D%220%%22%20x2%3D%22100%%22%20y2%3D%22100%%22%3E%3Cstop%20offset%3D%220%%22%20stop-color%3D%22%2316A34A%22/%3E%3Cstop%20offset%3D%22100%%22%20stop-color%3D%22%2315803D%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22url(%23g)%22/%3E%3Crect%20x%3D%22118%22%20y%3D%22295%22%20width%3D%2256%22%20height%3D%22105%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.7%22/%3E%3Crect%20x%3D%22198%22%20y%3D%22245%22%20width%3D%2256%22%20height%3D%22155%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%220.85%22/%3E%3Crect%20x%3D%22278%22%20y%3D%22185%22%20width%3D%2256%22%20height%3D%22215%22%20rx%3D%2212%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M120%20285%20L208%20235%20L286%20175%20L390%20148%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M358%20122%20L395%20148%20L368%20183%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22/%3E%3C/svg%3E">
 
-    <!-- JSZip / FileSaver：门店打包下载用。defer 不阻塞首屏；导出时没加载到会按需补载（见 ensureLib） -->
-    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- JSZip / FileSaver：门店打包下载用。defer 不阻塞首屏；主 CDN 用国内 npmmirror、jsdelivr 备用（原备用的 bootcdn 上 FileSaver 是 404）；导出时没加载到会按需补载（见 ensureLib） -->
+    <script defer src="https://registry.npmmirror.com/jszip/3.10.1/files/dist/jszip.min.js"></script>
     <!-- FileSaver：门店打包下载用 -->
-    <script defer src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script defer src="https://registry.npmmirror.com/file-saver/2.0.5/files/dist/FileSaver.min.js"></script>
 
     <!-- 内联PWA manifest -->
     <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E5%8A%9B%E8%AF%9A%E5%A2%9E%E9%87%8F%E7%85%A7%E7%89%87%E6%95%B4%E7%90%86%22%2C%22short_name%22%3A%22%E5%8A%9B%E8%AF%9A%E5%A2%9E%E9%87%8F%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F9FAFB%22%2C%22theme_color%22%3A%22%2316A34A%22%2C%22orientation%22%3A%22portrait%22%7D">
@@ -1112,7 +1112,8 @@
     function dataUrlToBlob(d){ const [h,b]=d.split(','); const mime=(h.match(/:(.*?);/)||[,'image/jpeg'])[1]; const bin=atob(b); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); return new Blob([a],{type:mime}); }
     // 第三方库按需补载：页面用 defer 加载不阻塞首屏；弱网下导出时再补，双 CDN 兜底，单个 8 秒超时
     function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); const t=setTimeout(()=>{ s.remove(); rej(new Error('timeout')); }, 8000); s.src=src; s.onload=()=>{ clearTimeout(t); res(); }; s.onerror=()=>{ clearTimeout(t); s.remove(); rej(new Error('load fail')); }; document.head.appendChild(s); }); }
-    async function ensureLib(g, a, b){ for(const src of [a,b]){ if(window[g]) return; try{ await loadScript(src); }catch(e){} } }
+    let cdnPrimaryDead=false;   // 主 CDN 超时过一次后，后面的库直接走备用，避免每个库各干等 8 秒
+    async function ensureLib(g, a, b){ for(const src of [a,b]){ if(window[g]) return; if(src===a && cdnPrimaryDead) continue; try{ await loadScript(src); }catch(e){ if(src===a && e.message==='timeout') cdnPrimaryDead=true; } } }
     const IN_WECHAT = /MicroMessenger/i.test(navigator.userAgent);   // 微信内置浏览器：下载压缩包会被拦，见文件末尾的微信提示
 
     // 打包选项弹窗
@@ -1135,9 +1136,9 @@
         if(!tabs.some(tab=>mdData[tab].length)){ toast('该分类还没添加门店','err'); return; }
         const issues=validate(tabs);
         if(issues.length){ const show=issues.slice(0,6).join('\n')+(issues.length>6?'\n…另有 '+(issues.length-6)+' 家，补完上面的再点打包会继续列出':''); toast('这些门店不完整（店名/照片没填的不能导出），补全或删除：\n\n'+show,'err',issues.length>6?9000:5000); return; }
-        if(typeof JSZip==='undefined'){ await ensureLib('JSZip','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js'); }
+        if(typeof JSZip==='undefined'){ await ensureLib('JSZip','https://registry.npmmirror.com/jszip/3.10.1/files/dist/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); }
         if(typeof JSZip==='undefined'){ toast('压缩库加载失败，检查网络后再点打包','err'); return; }
-        if(typeof saveAs!=='function'){ await ensureLib('saveAs','https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js','https://cdn.bootcdn.net/ajax/libs/file-saver/2.0.5/FileSaver.min.js'); }
+        if(typeof saveAs!=='function'){ await ensureLib('saveAs','https://registry.npmmirror.com/file-saver/2.0.5/files/dist/FileSaver.min.js','https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js'); }
         const old=exportBtn.textContent; exportBtn.disabled=true;
         try{
             const items=[];
